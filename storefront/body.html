@@ -1,0 +1,265 @@
+
+
+<div class="loader" id="loader"><div class="ld"><div class="ldw"><svg viewBox="0 0 100 100"><circle class="tr" cx="50" cy="50" r="46"/><circle class="pr" id="ldRing" cx="50" cy="50" r="46"/></svg><b id="ldNum">0</b></div><p>Preparing the atelier</p></div></div>
+<div class="progress" id="prog"></div>
+
+<header id="top"><div class="wrap">
+  <a class="brand" href="#hero"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M5 5H35C34 12 26 13 24 8C23 5 27 4 28 7M5 5V35C12 34 13 26 8 24C5 23 4 27 7 28M9 9C22 9 29 16 29 22C29 28 21 28 21 23M9 9C9 22 16 29 22 29C28 29 28 21 23 21M9 9L26 26"/></svg>Maison Corinth</a>
+  <nav aria-label="Main">
+    <a href="#designs">Designs</a><a href="#wall-designer">Customize</a><a href="#technology">Technology</a><a href="#rooms">Rooms</a><a href="#shop">Shop</a><a href="#help">Help</a>
+    <span class="indicator" aria-hidden="true"></span>
+  </nav>
+  <button class="menu" aria-expanded="false">Menu</button>
+  <button class="cartbtn acct" id="acctBtn" aria-label="Account"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg><span id="acctTxt">Login</span></button>
+  <button class="cartbtn" id="openCart" aria-label="Open cart"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2"/></svg>Cart <b id="count">0</b></button>
+</div></header>
+
+<div id="pg-home">
+<section id="hero" aria-label="Welcome">
+  <div class="hstick">
+    <canvas id="heroGL" aria-hidden="true"></canvas>
+    <div class="hglow" id="hGlow"></div>
+    <div class="hero-copy" id="heroCopy">
+      <span class="eyebrow hf" style="--i:0">3D-printed classical mouldings</span>
+      <h1><span class="hl" style="--i:0"><span>Dress your walls</span></span><span class="hl" style="--i:1"><span>in <em>timeless</em> detail.</span></span></h1>
+      <p class="lead hf" style="--i:1">Scroll to walk in: through the palace gate, into the hall, up to the carved wall, and down into the layers each piece is printed from.</p>
+      <div class="row hf" style="--i:2"><a class="btn magnet" href="#designs">Shop the designs</a><a class="btn ghost magnet" href="#wall-designer">Design your wall</a></div>
+    </div>
+    <div class="cap" data-a=".15" data-b=".36"><small>01 · The gate</small><span>Step inside the palace.</span></div>
+    <div class="cap" data-a=".38" data-b=".56"><small>02 · The hall</small><span>Every wall is panelled in gold.</span></div>
+    <div class="cap" data-a=".58" data-b=".78"><small>03 · The wall</small><span>Look closer. Each corner is carved.</span></div>
+    <div class="cap last" data-a=".82" data-b="1.1"><small>04 · The layers</small><span>Printed one layer at a time.</span><a class="btn magnet" href="#designs">Meet the designs</a></div>
+    <ol class="depth" id="depth" aria-hidden="true"><li class="on"><i></i>The gate</li><li><i></i>The hall</li><li><i></i>The wall</li><li><i></i>The layers</li></ol>
+    <div class="hud h1"><i></i>LIVE 3D · <span id="hFps">60</span> FPS · <span id="hTris">0</span> tris</div>
+    <div class="hud h2" id="hScan">DEPTH 0.0 m</div>
+    <div class="scroll-cue" id="cue">Scroll to enter</div>
+  </div>
+</section>
+<div class="ticker" aria-hidden="true"><div class="tk" id="tk"></div></div>
+
+<section class="block" id="categories"><div class="wrap">
+  <div class="head rv"><div class="l"><span class="eyebrow">Browse</span><h2>Shop by <em>category</em></h2></div><p>Pick a family of pieces, from corner ornaments to lights, props and craft kits.</p></div>
+  <div class="catgrid" id="catgrid"></div>
+</div></section>
+
+<section class="block" id="designs"><div class="wrap">
+  <div class="head rv"><div class="l"><span class="eyebrow">Signature designs</span><h2>Signature pieces. <em>Endless walls.</em></h2></div><div style="display:flex;flex-direction:column;gap:14px;align-items:flex-start"><p>Choose a colour, then add to cart. Or pick a piece up and drop it on your cart, or straight onto the wall designer below.</p><span class="tip"><i>✋</i>Try dragging a design</span></div></div>
+  <div class="cards" id="cards"></div>
+  <div class="viewall"><a class="btn ghost" href="#shop">View all designs</a></div>
+</div></section>
+
+<div class="frieze" aria-hidden="true"></div>
+
+<section class="block" id="wall-designer"><div class="wrap">
+  <div class="head rv"><div class="l"><span class="eyebrow">Custom design</span><h2>Dress your own wall. <em>Drag, drop, done.</em></h2></div><p>Drag pieces from the tray onto the wall. Corners snap into place, and we work out the sets and the price as you go.</p></div>
+  <div class="designer">
+    <div class="rv">
+      <div class="wall-stage" id="wallStage">
+        <svg class="wall-svg" viewBox="0 0 700 560" aria-hidden="true">
+          <defs>
+            <linearGradient id="lg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".6"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+            <linearGradient id="fl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EFDEBE"/><stop offset="1" stop-color="#DDC596"/></linearGradient>
+            <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 .45  0 0 0 0 .35  0 0 0 0 .2  0 0 0 .1 0"/></filter>
+          </defs>
+          <rect class="wallbg" width="700" height="470"/><rect width="700" height="470" fill="url(#lg)"/><rect width="700" height="470" filter="url(#grain)"/>
+          <rect y="470" width="700" height="90" fill="url(#fl)"/>
+          <g id="panelsFill" fill="rgba(255,255,255,.3)"><rect x="44" y="44" width="130" height="386"/><rect x="206" y="44" width="288" height="386"/><rect x="526" y="44" width="130" height="386"/></g>
+          <g id="centerArt"><defs><pattern id="jali" width="26" height="26" patternUnits="userSpaceOnUse"><path d="M13 0L26 13L13 26L0 13z" fill="none" stroke="#C29B4B" stroke-width=".8"/><circle cx="13" cy="13" r="1.8" fill="#D9A84A"/></pattern></defs>
+          <rect class="jali" x="214" y="52" width="272" height="370" fill="url(#jali)"/><g id="meds"></g></g>
+          <g id="rails"><path class="rail" pathLength="1" d="M44 44H174V430H44z"/><path class="rail" pathLength="1" d="M206 44H494V430H206z"/><path class="rail" pathLength="1" d="M526 44H656V430H526z"/><path class="rail2" pathLength="1" d="M44 44H174V430H44z"/><path class="rail2" pathLength="1" d="M206 44H494V430H206z"/><path class="rail2" pathLength="1" d="M526 44H656V430H526z"/></g>
+          <rect x="30" y="440" width="640" height="10" rx="2" fill="#F8EED2" stroke="#C29B4B" stroke-width="1.5"/><rect x="30" y="450" width="640" height="10" fill="rgba(120,90,30,.12)"/>
+          <rect y="462" width="700" height="12" fill="#F8EED2" stroke="#C29B4B" stroke-width="1.5"/>
+        </svg>
+        <div class="slots" id="slots"></div>
+      </div>
+      <div class="wall-tools"><span class="tip"><i>✋</i>Watch it dress itself, then drag pieces to change it</span><div class="row"><button class="btn ghost sm" id="autoDress">Auto-dress wall</button><button class="btn ghost sm" id="clearWall">Clear</button></div></div>
+    </div>
+    <div class="panel-card rv" style="--d:120">
+      <div><div class="lab"><span>Pieces · drag me</span><b id="selName">Acanthus</b></div><div class="tray" id="tray"></div></div>
+      <div><div class="chips"><button class="chip" id="fillAll" aria-pressed="false">Fill all 12 corners at once</button></div></div>
+      <div><div class="lab"><span>Finish</span><b id="finName">Antique gold</b></div><div class="swatches" id="wFins"></div></div>
+      <div><div class="lab"><span>Wall paint</span><b id="paintName">Blush</b></div><div class="swatches" id="wPaint"></div></div>
+      <div><div class="lab"><span>Your design</span><b id="doneTxt">0 of 16 spots</b></div><div class="meter"><i id="meter"></i></div><ul class="sum" id="sum"></ul><div class="tot"><span>Total</span><span id="wTotal">₹0</span></div></div>
+      <button class="btn magnet" id="addWall" disabled>Add design to cart</button>
+      <p class="fine">Corners come in sets of 4.</p>
+    </div>
+  </div>
+</div></section>
+
+<section id="technology" aria-label="How it is made"><div class="tech-pin"><div class="wrap tech-grid">
+  <div class="tech-copy">
+    <span class="eyebrow">The technology</span>
+    <h2>From screen to wall, <em>one layer at a time.</em></h2>
+    <ol class="steps" id="steps">
+      <li class="on" data-n="01"><strong>Draw</strong><span>Every ornament is modelled in CAD from classical forms: acanthus, palmette and scroll.</span></li>
+      <li data-n="02"><strong>Slice</strong><span>The model is cut into hundreds of 0.1 mm layers, ready for the printer.</span></li>
+      <li data-n="03"><strong>Print</strong><span>A nozzle lays down each layer. Scroll to watch the piece grow.</span></li>
+      <li data-n="04"><strong>Gild</strong><span>Cleaned by hand, primed and finished in real metallic leaf.</span></li>
+    </ol>
+    <div class="tele">
+      <div><small>Layer</small><b id="tLayer">0000 / 1240</b></div>
+      <div><small>Nozzle</small><b id="tNoz">25 °C</b></div>
+      <div><small>Bed</small><b id="tBed">22 °C</b></div>
+      <div><small>Filament</small><b id="tFil">0.0 g</b></div>
+      <div><small>Remaining</small><b id="tEta">6h 20m</b></div>
+      <div><small>Speed</small><b id="tSpd">0 mm/s</b></div>
+    </div>
+    <span class="note">Illustrative machine readings for this preview.</span>
+  </div>
+  <div class="pstage" id="printStage">
+    <canvas id="printGL" aria-hidden="true"></canvas>
+    <div class="slicefx" id="sliceFx"></div>
+    <div class="hud phase" id="phaseTag"><i></i>01 · DRAW</div>
+    <div class="pbar"><i id="pbar"></i></div>
+  </div>
+</div></div></section>
+
+<section class="block" id="rooms"><div class="wrap">
+  <div class="head rv"><div class="l"><span class="eyebrow">Room sets</span><h2>Choose the room, <em>we compose it</em></h2></div><p>Each set bundles the corners, mouldings and lights that make the room read as one.</p></div>
+  <div class="rooms rv">
+    <div class="acc" id="acc"></div>
+    <div id="roomArt" aria-hidden="true"><div class="rtag"><b id="rtName">The salon</b><span id="rtPrice"></span></div><div class="rdots" id="rdots"></div></div>
+  </div>
+</div></section>
+
+<section class="block" id="estimate"><div class="wrap est">
+  <div class="rv">
+    <span class="eyebrow">Wall estimate</span>
+    <h2>Send us your wall, <em>not your guesswork</em></h2>
+    <p style="color:var(--muted)">Enter the size in feet for a starting piece list. We confirm the layout from your photo on WhatsApp.</p>
+    <div class="fields"><label for="w">Wall width (ft)<input id="w" type="number" min="3" max="60" value="12"></label><label for="h">Wall height (ft)<input id="h" type="number" min="6" max="20" value="10"></label></div>
+  </div>
+  <div class="slip rv" style="--d:120">
+    <dl><dt>Panels</dt><dd id="ePan"></dd><dt>Corner pieces</dt><dd id="eCor"></dd><dt>Straight moulding (ft)</dt><dd id="eLen"></dd></dl>
+    <textarea id="msg" readonly aria-label="Message to send on WhatsApp"></textarea>
+    <button class="btn magnet" id="copy" style="width:100%">Copy WhatsApp message</button>
+    <a class="btn ghost" id="waSend" target="_blank" rel="noopener" style="width:100%;margin-top:10px" hidden>Send on WhatsApp</a>
+  </div>
+</div></section>
+</div>
+
+<main class="page" id="pg-shop" hidden>
+  <div class="crest"><svg viewBox="0 0 260 34" aria-hidden="true"><path d="M0 17H96M164 17H260M130 3q-10 14 0 28q10-14 0-28M130 17q-18-18-34 0q12 12 18 0M130 17q18-18 34 0q-12 12-18 0"/></svg><h1>The <em>gallery</em> of pieces</h1><p>Every piece for a panelled, candlelit room.</p></div>
+  <div class="sheet"><div class="wrap"><div class="chips" id="filters" aria-label="Filter by collection"></div><div class="grid" id="grid"></div></div></div>
+</main>
+<main class="page" id="pg-product" hidden>
+  <div class="sheet"><div class="wrap" id="pdp"></div></div>
+</main>
+<main class="page" id="pg-cart" hidden>
+  <div class="crest"><h1>Your <em>cart</em></h1><p>Check your pieces before they are packed.</p></div>
+  <div class="sheet"><div class="wrap"><div class="order-temple" data-step="0"></div><div id="cartBody"></div></div></div>
+</main>
+<main class="page" id="pg-checkout" hidden>
+  <div class="crest"><h1>Where should it <em>arrive?</em></h1><p>Buy as a guest, or login with WhatsApp to save your details.</p></div>
+  <div class="sheet"><div class="wrap"><div class="order-temple" data-step="1"></div>
+    <div class="split"><div>
+      <div class="ckmode" id="ckMode"><button type="button" aria-pressed="true" data-m="guest">Buy as guest</button><button type="button" aria-pressed="false" data-m="login">Login with WhatsApp</button></div>
+      <div class="ckbox" id="ckLogin" hidden></div>
+      <div class="ckuser" id="ckUser" hidden></div>
+      <form class="addr" id="addr" novalidate>
+        <div class="field"><label for="f-name">Full name</label><input id="f-name" autocomplete="name"><small></small></div>
+        <div class="field"><label for="f-phone">Mobile number</label><input id="f-phone" inputmode="numeric" autocomplete="tel-national" maxlength="10"><small></small></div>
+        <div class="field full"><label for="f-line">House, street and area</label><input id="f-line" autocomplete="street-address"><small></small></div>
+        <div class="field"><label for="f-pin">PIN code</label><input id="f-pin" inputmode="numeric" autocomplete="postal-code" maxlength="6"><small></small></div>
+        <div class="field"><label for="f-city">City (optional)</label><input id="f-city" autocomplete="address-level2"><small></small></div>
+        <div class="field full"><button class="btn magnet" type="submit">Continue to payment</button></div>
+      </form>
+    </div><div class="slab" data-summary></div></div>
+  </div></div>
+</main>
+<main class="page" id="pg-payment" hidden>
+  <div class="crest"><h1>Seal the <em>order</em></h1></div>
+  <div class="sheet"><div class="wrap"><div class="order-temple" data-step="2"></div>
+    <div class="split"><div>
+      <h2>Pay securely online</h2>
+      <p id="shipTo" style="margin:10px 0 28px"></p>
+      <div class="rzbox"><svg viewBox="0 0 40 40"><path d="M10 4h20v32H10zM17 31h6M16 12l8 7-8 7"/></svg><div><b>Razorpay secure payment</b><span>UPI, debit and credit cards, net banking and wallets. Your card details never pass through this store.</span></div></div>
+      <button class="btn magnet" id="place" style="width:100%;margin-top:26px">Pay with Razorpay</button>
+      <p class="err" id="payErr" role="alert"></p>
+      <p style="margin-top:14px"><a class="link" href="#checkout">Change delivery details</a></p>
+    </div><div class="slab" data-summary></div></div>
+  </div></div>
+</main>
+<main class="page" id="pg-confirmed" hidden>
+  <div class="crest"><div class="seal" id="seal">✓</div><h1 style="margin-top:26px">Your order is <em>confirmed</em></h1><p id="orderLine"></p></div>
+  <div class="sheet"><div class="wrap"><div class="order-temple" data-step="3"></div>
+    <div class="cols3">
+      <article><h3>Payment received</h3><p>Thank you. Your payment went through and your order is with us.</p></article>
+      <article><h3>Wall planning</h3><p>Send us a photo of your wall on WhatsApp and we will suggest a panel layout.</p></article>
+      <article><h3>Dispatch</h3><p>We pack your pieces by hand and share the tracking details when the parcel leaves.</p></article>
+    </div>
+    <p style="margin-top:44px;text-align:center;max-width:none"><a class="btn magnet" href="#shop">Keep exploring</a></p>
+  </div></div>
+</main>
+<main class="page" id="pg-account" hidden>
+  <div class="crest"><h1>Your <em>account</em></h1><p>Login with your WhatsApp number to see your orders.</p></div>
+  <div class="sheet"><div class="wrap" id="acctBody"></div></div>
+</main>
+<main class="page" id="pg-house" hidden>
+  <div class="crest"><h1>The <em>house</em></h1><p>Classical detail, made within reach of an Indian home.</p></div>
+  <div class="sheet"><div class="wrap">
+    <h2>Old-world rooms, <em>new-world making</em></h2>
+    <p style="margin-top:16px;color:var(--muted)">Our ornamental corners begin as 3D designs and are 3D printed. That lets a new pattern go from drawing to wall without a mould, and lets a single replacement piece be made when you need it.</p>
+    <div class="cols3">
+      <article><h3>Draw</h3><p>Each ornament is modelled from classical forms: acanthus leaf, palmette and scroll.</p></article>
+      <article><h3>Print</h3><p>Pieces are printed, checked and cleaned by hand.</p></article>
+      <article><h3>Compose</h3><p>We help you plan panels so the corners, mouldings and lights read as one room.</p></article>
+    </div>
+  </div></div>
+</main>
+<main class="page" id="pg-help" hidden>
+  <div class="crest"><h1>Help, <em>before and after</em></h1></div>
+  <div class="sheet"><div class="wrap pdp">
+    <div class="facts">
+      <details open><summary>How do I measure my wall?</summary><p>Note the full width and height, then mark switches, doors and windows. A straight photo helps us place panels around them.</p></details>
+      <details><summary>How are corners fixed?</summary><p>Clean and dry the wall, apply a strong construction adhesive on the back of the piece, press and hold for 30 seconds, then leave it to cure for 24 hours.</p></details>
+      <details><summary>Can the pieces be painted?</summary><p>Yes. Use a standard wall primer first, then acrylic or enamel paint, or gilding wax for a metal look.</p></details>
+      <details><summary>Delivery and charges</summary><p>We dispatch across India within 3 to 5 working days. Delivery charges, if any, are shown at checkout.</p></details>
+      <details><summary>Returns and damaged parcels</summary><p>If a piece arrives damaged, send us photos on WhatsApp within 48 hours of delivery and we will replace it.</p></details>
+    </div>
+    <div class="slab"><h2>Talk to us</h2><p style="margin:12px 0" id="helpContact"></p><a class="btn magnet" href="#estimate">Estimate my wall</a></div>
+  </div></div>
+</main>
+<div class="gates" id="gates" aria-hidden="true"><i></i><i></i></div>
+
+<footer>
+  <div class="temple" id="temple">
+    <svg class="pediment" viewBox="0 0 1120 250" fill="none" stroke="#C29B4B" stroke-width="2" aria-hidden="true">
+      <path d="M30 238L560 34L1090 238Z" fill="#fffaf0" stroke-width="5"/>
+      <path d="M96 224L560 52L1024 224Z"/>
+      <g class="draw" stroke="#8A6A24" stroke-linecap="round">
+        <circle pathLength="1" cx="560" cy="152" r="42"/><circle pathLength="1" cx="560" cy="152" r="30"/>
+        <path pathLength="1" d="M560 122q14 30 0 60q-14-30 0-60M530 152q30-14 60 0q-30 14-60 0"/>
+        <path pathLength="1" d="M512 190C440 215 420 150 380 175C352 195 372 220 392 205C402 195 390 185 383 192M512 190C480 150 450 170 456 188M380 175C330 190 300 215 240 205C215 198 225 180 240 188"/>
+        <path pathLength="1" d="M608 190C680 215 700 150 740 175C768 195 748 220 728 205C718 195 730 185 737 192M608 190C640 150 670 170 664 188M740 175C790 190 820 215 880 205C905 198 895 180 880 188"/>
+      </g>
+      <g stroke="#8A6A24"><path d="M560 34V6M560 34q-30-4-28-24q22 2 28 24q6-22 28-24q2 20-28 24M30 238q-26-12-10-32q20 4 10 32M1090 238q26-12 10-32q-20 4-10 32"/></g>
+    </svg>
+    <div class="entab"><div class="dentils"></div><div class="name">Maison Corinth</div><div class="frieze"></div></div>
+    <div class="colonnade">
+      <div class="col"><i></i></div>
+      <div class="bay"><h3>Shop</h3><a href="#shop">All pieces</a><a href="#wall-designer">Wall designer</a><a href="#cart">Your cart</a><a href="#help">Help</a></div>
+      <div class="col"><i></i></div>
+      <div class="bay"><h3>Plan</h3><a href="#technology">The technology</a><a href="#rooms">Room sets</a><a href="#house">The house</a><a href="#estimate">Wall estimate</a></div>
+      <div class="col"><i></i></div>
+      <div class="bay"><h3>Visit</h3><p style="margin:0 auto" id="ftContact"></p><a href="#hero">Back to the top</a></div>
+      <div class="col"><i></i></div>
+    </div>
+    <div class="step"></div><div class="step"></div>
+  </div>
+  <p class="legal">© Maison Corinth. All rights reserved.</p>
+</footer>
+
+<aside class="drawer" id="drawer" aria-label="Your cart">
+  <div class="dh"><h2>Your cart</h2><button id="closeCart" aria-label="Close cart">×</button></div>
+  <ul id="items"></ul>
+  <p id="empty" style="color:var(--muted)">Nothing here yet. Drag a design onto the cart, or press Add to cart.</p>
+  <div class="dsum"><span>Subtotal</span><b id="dTotal">₹0</b></div>
+  <a class="btn" href="#cart">View cart and checkout</a>
+</aside>
+<div class="scrim" id="scrim"></div>
+<a class="wa-fab" id="waFab" href="#" target="_blank" rel="noopener" hidden aria-label="Chat on WhatsApp"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 0 1-11.9 7L4 20l1.1-4A8 8 0 1 1 20 12z"/><path d="M9 8.5c0 3.5 3 6.5 6.5 6.5l1-1.6-2-1-.9.8c-1-.4-2-1.4-2.4-2.4l.8-.9-1-2z"/></svg></a>
+<div class="cartdrop" id="cartDrop"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2"/></svg>Drop here to add to cart</div>
+<div class="toast" id="toast" role="status"></div>
+<div class="ring" id="ring" aria-hidden="true"></div>
+
