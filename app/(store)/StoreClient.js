@@ -14,11 +14,13 @@ function load(src) {
   });
 }
 
-export default function StoreClient({ html, data }) {
+export default function StoreClient({ html, data, initialHash }) {
   useEffect(() => {
     if (window.__mcBooted) return;
     window.__mcBooted = true;
     window.__STORE__ = data;
+    // a real product URL (/product/<slug>) opens straight on that product
+    if (initialHash && !window.location.hash) window.history.replaceState(null, '', window.location.pathname + window.location.search + '#' + initialHash);
     (async () => {
       await load(THREE);
       await load(GSAP);

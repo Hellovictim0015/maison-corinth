@@ -364,25 +364,109 @@ function OrderPanel({ o, onClose, onSaved }) {
   );
 }
 
+/* ------------------------------------------------------------------ room sets */
+const blankRoom = { name: '', price: '', points: ['', '', ''], image: '', bg: '#F3D5C8', active: true, sort: 0 };
+
+function Rooms() {
+  const [list, setList] = useState([]);
+  const [edit, setEdit] = useState(null);
+  const [toast, say] = useToast();
+  const load = () => call('/api/admin/rooms').then(setList).catch(() => {});
+  useEffect(() => { load(); }, []);
+  const del = async (r) => {
+    if (!confirm(`Delete the room set "${r.name}"?`)) return;
+    await call('/api/admin/rooms/' + r.id, 'DELETE'); say('Room set deleted'); load();
+  };
+  return (
+    <>
+      <div className="top"><h1>Room sets</h1><button className="btn" onClick={() => setEdit({ ...blankRoom, sort: list.length })}>+ New room set</button></div>
+      <p style={{ color: 'var(--muted)', marginTop: 0 }}>These appear in the "Choose the room" section of the website: the title, the points, the price and the picture shown in the frame.</p>
+      <div className="tw"><table><thead><tr><th></th><th>Title</th><th>Price</th><th>Points</th><th>Order</th><th>Shown</th><th></th></tr></thead>
+        <tbody>
+          {list.map((r) => <tr key={r.id}>
+            <td><div className="thumb" style={{ background: r.image ? undefined : r.bg || undefined }}>{r.image ? <img src={'/uploads/' + r.image} alt="" /> : null}</div></td>
+            <td><b>{r.name}</b></td><td>{rupee(r.price)}</td><td>{r.points.length}</td><td>{r.sort}</td><td>{r.active ? 'Yes' : 'Hidden'}</td>
+            <td style={{ textAlign: 'right' }}><div className="row" style={{ justifyContent: 'flex-end' }}><button className="btn ghost sm" onClick={() => setEdit({ ...r, points: r.points.length ? r.points : ['', '', ''] })}>Edit</button><button className="btn danger sm" onClick={() => del(r)}>Delete</button></div></td>
+          </tr>)}
+          {!list.length && <tr><td colSpan="7" style={{ color: 'var(--muted)' }}>No room sets yet. The Rooms section stays hidden on the website until you add one.</td></tr>}
+        </tbody></table></div>
+      {edit && <RoomForm room={edit} onClose={() => setEdit(null)} onSaved={() => { setEdit(null); say('Saved'); load(); }} />}
+      {toast}
+    </>
+  );
+}
+
+function RoomForm({ room, onClose, onSaved }) {
+  const [r, setR] = useState(room);
+  const [err, setErr] = useState('');
+  const [busy, setBusy] = useState(false);
+  const set = (k, v) => setR((x) => ({ ...x, [k]: v }));
+  const save = async () => {
+    setErr(''); setBusy(true);
+    try {
+      const payload = { ...r, points: r.points.filter((x) => x.trim()) };
+      r.id ? await call('/api/admin/rooms/' + r.id, 'PUT', payload) : await call('/api/admin/rooms', 'POST', payload);
+      onSaved();
+    } catch (e) { setErr(e.message); }
+    setBusy(false);
+  };
+  return (
+    <div className="modal" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+      <div className="panel">
+        <h2>{r.id ? 'Edit room set' : 'New room set'}</h2>
+        <div className="sect"><h3>Details</h3><div className="stack">
+          <div className="grid2">
+            <div className="field"><label>Title *</label><input type="text" value={r.name} onChange={(e) => set('name', e.target.value)} placeholder="e.g. The salon" autoFocus /></div>
+            <div className="field"><label>Price (₹) *</label><input type="number" min="0" value={r.price} onChange={(e) => set('price', e.target.value)} placeholder="6999" /></div>
+          </div>
+          <div className="field"><label>What is included (points, up to 8)</label>
+            <div className="stack">{r.points.map((x, i) => <div className="row" key={i}>
+              <input type="text" style={{ flex: 1 }} value={x} placeholder={['Three wall panels with ornamental corners', 'A pair of brass-tone sconces', 'An oval mirror frame'][i] || 'Another point'} onChange={(e) => set('points', r.points.map((y, j) => (j === i ? e.target.value : y)))} />
+              <button className="btn danger sm" onClick={() => set('points', r.points.filter((_, j) => j !== i))}>Remove</button>
+            </div>)}</div>
+            {r.points.length < 8 && <button className="btn ghost sm" style={{ alignSelf: 'flex-start', marginTop: 8 }} onClick={() => set('points', [...r.points, ''])}>+ Add point</button>}
+          </div>
+          <div className="grid2">
+            <div className="field"><label>Display order</label><input type="number" value={r.sort} onChange={(e) => set('sort', e.target.value)} /><small>Smaller numbers come first.</small></div>
+            <div className="field"><label>Frame background colour</label><div className="row"><input type="color" value={r.bg || '#F3D5C8'} onChange={(e) => set('bg', e.target.value)} /><small>Shown behind the picture.</small></div></div>
+          </div>
+          <label className="row"><input type="checkbox" checked={r.active} onChange={(e) => set('active', e.target.checked)} /> Show this room on the website</label>
+        </div></div>
+        <div className="sect"><h3>Picture in the frame</h3>
+          <div className="grid2">
+            <div className="stack">
+              {r.image
+                ? <div className="imgs"><div className="im"><img src={'/uploads/' + r.image} alt="" /><button className="x" title="Remove" onClick={() => set('image', '')}>×</button></div></div>
+                : <UploadZone onFiles={(f) => set('image', f[0])} label="Drag the room picture here, or click to choose" />}
+              <small>Use a landscape picture, about 1200 × 920 px (roughly 4:3). It fills the frame.{!room.id || room.scene ? ' If you upload nothing, a built-in illustration is used.' : ''}</small>
+            </div>
+            <div className="preview"><span style={{ color: 'var(--muted)', fontSize: '.8rem' }}>PREVIEW</span>
+              <div className="niche" style={{ background: r.bg, aspectRatio: '600/460', borderRadius: 12, overflow: 'hidden' }}>{r.image ? <img src={'/uploads/' + r.image} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : <span style={{ color: 'var(--muted)', fontSize: '.8rem', padding: 20, textAlign: 'center' }}>Your picture appears here</span>}</div>
+              <b>{r.name || 'Room title'}</b><span style={{ color: 'var(--goldd)' }}>{r.price !== '' ? rupee(r.price) : ''}</span>
+            </div>
+          </div>
+        </div>
+        <div className="err">{err}</div>
+        <div className="row"><button className="btn" disabled={busy} onClick={save}>{busy ? 'Saving…' : 'Save room set'}</button><button className="btn ghost" onClick={onClose}>Cancel</button></div>
+      </div>
+    </div>
+  );
+}
+
 /* ------------------------------------------------------------------ settings */
 function Settings() {
   const [s, setS] = useState(null);
-  const [sets, setSets] = useState([]);
   const [err, setErr] = useState('');
   const [toast, say] = useToast();
   useEffect(() => {
-    call('/api/admin/settings').then((d) => {
-      setS(d);
-      try { setSets(Object.entries(JSON.parse(d.roomSets || '{}')).map(([name, price]) => ({ name, price }))); } catch { setSets([]); }
-    }).catch(() => {});
+    call('/api/admin/settings').then(setS).catch(() => {});
   }, []);
   if (!s) return <p>Loading…</p>;
   const set = (k, v) => setS((x) => ({ ...x, [k]: v }));
   const save = async () => {
     setErr('');
     try {
-      const roomSets = JSON.stringify(Object.fromEntries(sets.filter((r) => r.name.trim()).map((r) => [r.name.trim(), r.price || 0])));
-      await call('/api/admin/settings', 'PUT', { ...s, roomSets });
+      await call('/api/admin/settings', 'PUT', s);
       say('Settings saved');
       const d = await call('/api/admin/settings'); setS(d);
     } catch (e) { setErr(e.message); }
@@ -398,13 +482,6 @@ function Settings() {
         {T('address', 'Address', 'Shop / studio address')}
       </div></div>
       <div className="sect"><h3>Delivery charges</h3><div className="grid2">{T('shippingFee', 'Delivery charge (₹)', '0', 'number')}{T('freeShippingAbove', 'Free delivery above (₹)', '0', 'number', '0 means no free-delivery limit.')}</div></div>
-      <div className="sect"><h3>Room set prices</h3>
-        {sets.map((r, i) => <div className="row" key={i} style={{ marginBottom: 10 }}>
-          <input type="text" style={{ flex: 1 }} value={r.name} onChange={(e) => setSets(sets.map((x, j) => (j === i ? { ...x, name: e.target.value } : x)))} />
-          <input type="number" style={{ width: 130 }} value={r.price} onChange={(e) => setSets(sets.map((x, j) => (j === i ? { ...x, price: e.target.value } : x)))} />
-          <button className="btn danger sm" onClick={() => setSets(sets.filter((_, j) => j !== i))}>Remove</button></div>)}
-        <small style={{ display: 'block', color: 'var(--muted)', marginBottom: 8 }}>Keep the names as "The salon set", "The boudoir set", "The library set" and "The banquet hall set" so they match the Rooms section.</small>
-        <button className="btn ghost sm" onClick={() => setSets([...sets, { name: '', price: 0 }])}>+ Add</button></div>
       <div className="sect"><h3>Razorpay payment gateway</h3><div className="stack">
         <div className="grid2">{T('razorpayKeyId', 'Key ID', 'rzp_live_xxxxxxxx')}{T('razorpayKeySecret', 'Key secret', 'Paste to set or change', 'password', 'Saved keys are hidden. Leave as is to keep them.')}</div>
         {T('razorpayWebhookSecret', 'Webhook secret (optional)', 'Same secret you set in the Razorpay dashboard', 'password', `Webhook URL for the dashboard: ${origin}/api/razorpay/webhook  (events: payment.captured, order.paid)`)}
@@ -434,7 +511,7 @@ export default function AdminApp() {
   }, []);
   if (auth === 'loading') return null;
   if (auth === 'out') return <Login onIn={() => setAuth('in')} />;
-  const nav = [['dashboard', 'Dashboard'], ['orders', 'Orders'], ['products', 'Products'], ['categories', 'Categories'], ['settings', 'Settings']];
+  const nav = [['dashboard', 'Dashboard'], ['orders', 'Orders'], ['products', 'Products'], ['categories', 'Categories'], ['rooms', 'Room sets'], ['settings', 'Settings']];
   const logout = async () => { await call('/api/admin/logout', 'POST'); setAuth('out'); };
   return (
     <div className="shell">
@@ -450,6 +527,7 @@ export default function AdminApp() {
         {tab === 'orders' && <Orders />}
         {tab === 'products' && <Products />}
         {tab === 'categories' && <Categories />}
+        {tab === 'rooms' && <Rooms />}
         {tab === 'settings' && <Settings />}
       </main>
     </div>

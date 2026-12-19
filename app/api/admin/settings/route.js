@@ -20,14 +20,7 @@ export async function PUT(req) {
     if (!(k in b)) continue;
     let v = typeof b[k] === 'string' ? b[k] : String(b[k] ?? '');
     if (SECRET_KEYS.includes(k) && (v === MASK || v === '')) continue; // blank keeps the saved secret
-    if (k === 'roomSets') {
-      try {
-        const o = JSON.parse(v);
-        v = JSON.stringify(Object.fromEntries(Object.entries(o).map(([n, p]) => [str(n, 80), Math.max(0, parseInt(p, 10) || 0)])));
-      } catch {
-        return json({ error: 'Room set prices are not valid.' }, 400);
-      }
-    } else if (k === 'whatsapp' || k === 'phone') {
+    if (k === 'whatsapp' || k === 'phone') {
       v = k === 'whatsapp' ? v.replace(/[^\d]/g, '').slice(0, 15) : str(v, 30);
     } else v = str(v, 600);
     patch[k] = v;

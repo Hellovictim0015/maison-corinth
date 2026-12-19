@@ -1,6 +1,6 @@
 import { q } from '@/lib/db';
 import { currentUserId, hit, clientIp } from '@/lib/auth';
-import { getSettings, roomSetsOf, shippingFor } from '@/lib/settings';
+import { getSettings, shippingFor } from '@/lib/settings';
 import { razorpayRequest } from '@/lib/messaging';
 import { json, body, str, int, uid, orderNo } from '@/lib/util';
 export const dynamic = 'force-dynamic';
@@ -21,16 +21,17 @@ export async function POST(req) {
   // price everything on the server; never trust prices sent by the browser
   const raw = Array.isArray(b.items) ? b.items.slice(0, 60) : [];
   if (!raw.length) return json({ error: 'Your cart is empty.' }, 400);
-  const rooms = roomSetsOf(s);
+  const roomIds = [...new Set(raw.filter((i) => i.set).map((i) => str(i.set, 64)))];
+  const rooms = roomIds.length ? await q('SELECT id,name,price,active FROM room_sets WHERE id IN (?)', [roomIds]) : [];
   const ids = [...new Set(raw.map((i) => str(i.pid, 64)).filter(Boolean))];
   const prods = ids.length ? await q('SELECT id,name,price,active FROM products WHERE id IN (?)', [ids]) : [];
   const items = [];
   for (const i of raw) {
     const qty = Math.min(99, Math.max(1, int(i.qty, 1)));
     if (i.set) {
-      const price = rooms[i.set];
-      if (price == null) return json({ error: `"${str(i.set, 60)}" is no longer available.` }, 400);
-      items.push({ name: str(i.set, 80), colour: '', price, qty });
+      const r = rooms.find((x) => x.id === i.set);
+      if (!r || !r.active) return json({ error: 'A room set in your cart is no longer available. Please remove it.' }, 400);
+      items.push({ name: r.name + ' set', colour: '', price: r.price, qty });
     } else {
       const p = prods.find((x) => x.id === i.pid);
       if (!p || !p.active) return json({ error: 'An item in your cart is no longer available. Please remove it.' }, 400);
