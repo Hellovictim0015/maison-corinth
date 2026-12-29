@@ -20,7 +20,7 @@ const DATA=window.__STORE__||{products:[],categories:[],settings:{},user:null};
 const SET=DATA.settings||{};
 const STYLE3D={acanthus:{k:'corner',s:0},palmette:{k:'corner',s:1},ribbon:{k:'corner',s:2},arch:{k:'arch'},urn:{k:'urn'}};
 const catName=id=>{const c=DATA.categories.find(x=>x.id===id);return c?c.name:''};
-const P=DATA.products.map(p=>{const st=STYLE3D[p.style]||{};const o={id:p.id,n:p.name,s0:p.shortName||p.name,c:catName(p.categoryId),k:st.k||'custom',p:p.price,mrp:p.mrp,tag:p.tag,d:p.description,spec:p.specs||[],img:p.images&&p.images[0]?'/uploads/'+p.images[0]:'',imgs:(p.images||[]).map(f=>'/uploads/'+f),bg:p.bg,bg2:p.bg2,colors:(p.colors||[]).map(c=>({n:c.name,hex:c.hex,img:c.image?'/uploads/'+c.image:''})),style3d:!!st.k};if('s' in st)o.s=st.s;return o});
+const P=DATA.products.map(p=>{const st=STYLE3D[p.style]||{};const o={id:p.id,n:p.name,s0:p.shortName||p.name,c:catName(p.categoryId),k:st.k||'custom',p:p.price,mrp:p.mrp,tag:p.tag,d:p.description,sizes:p.sizes||[],sd:p.shortDescription||p.description,spec:p.specs||[],img:p.images&&p.images[0]?'/uploads/'+p.images[0]:'',imgs:(p.images||[]).map(f=>'/uploads/'+f),bg:p.bg,bg2:p.bg2,colors:(p.colors||[]).map(c=>({n:c.name,hex:c.hex,img:c.image?'/uploads/'+c.image:''})),style3d:!!st.k};if('s' in st)o.s=st.s;return o});
 /* the wall designer always needs its five built-in pieces, even if hidden from the shop */
 [{id:'acanthus',n:'Acanthus corner, set of 4',s0:'Acanthus corner',k:'corner',s:0,p:649},{id:'palmette',n:'Palmette corner, set of 4',s0:'Palmette corner',k:'corner',s:1,p:699},{id:'ribbon',n:'Ribbon corner, set of 4',s0:'Ribbon corner',k:'corner',s:2,p:549},{id:'arch',n:'Curved arch moulding',s0:'Curved arch',k:'arch',p:899},{id:'urn',n:'Classical urn',s0:'Classical urn',k:'urn',p:999}].forEach(b=>{if(!P.find(x=>x.id===b.id))P.push(Object.assign({hidden:true,style3d:true,spec:[],colors:[],imgs:[],d:''},b))});
 const HOME=['acanthus','palmette','ribbon','arch','urn'];
@@ -68,7 +68,19 @@ function add(key,name,price,qty,from,meta,quiet){
   renderTrunk();
   if(!quiet)toast('Added: '+name);
 }
-const addProduct=(it,qty,from,fin)=>{const cs=colorsOf(it);if(fin==null&&cs.length)fin=0;if(fin==null||!cs[fin])return add(it.id,it.n,it.p,qty,from,{pid:it.id});return add(it.id+'-'+fin,it.n+', '+cs[fin].n.toLowerCase(),it.p,qty,from,{pid:it.id,finish:fin,colour:cs[fin].n})};
+const sizesOf=it=>it.sizes||[];
+const dimText=s=>s.width&&s.height?s.width+' × '+s.height+' '+s.unit:'';
+let trySize=null;
+/* a product with sizes needs one picked; without it, open the product page */
+const addProduct=(it,qty,from,fin,si)=>{
+  const sz=sizesOf(it)[si];
+  if(sizesOf(it).length&&!sz){closeCart();location.hash='product-'+it.id;toast('Please choose a size');return}
+  const cs=colorsOf(it);if(fin==null&&cs.length)fin=0;const c=cs[fin];
+  let key=it.id,name=it.n,price=it.p;const meta={pid:it.id};
+  if(sz){key+='~'+sz.name;name+=' ('+sz.name+(dimText(sz)?', '+dimText(sz):'')+')';price=sz.price;meta.size=sz.name}
+  if(c){key+='-'+fin;name+=', '+c.n.toLowerCase();meta.finish=fin;meta.colour=c.n}
+  return add(key,name,price,qty,from,meta);
+};
 
 function renderCart(){
   const box=$('#cartBody');if(!box)return;
@@ -89,7 +101,8 @@ function renderCart(){
 
 /* ---------- shop + product pages ---------- */
 let filter='All';
-const priceHtml=it=>rupee(it.p)+(it.mrp&&it.mrp>it.p?' <s class="mrp">'+rupee(it.mrp)+'</s>':'');
+const fromTxt=it=>new Set(sizesOf(it).map(s=>s.price)).size>1?'From ':'';
+const priceHtml=it=>fromTxt(it)+rupee(it.p)+(it.mrp&&it.mrp>it.p?' <s class="mrp">'+rupee(it.mrp)+'</s>':'');
 function renderShop(){
   const f=$('#filters');f.textContent='';
   CATS.forEach(c=>{const b=document.createElement('button');b.className='chip';b.textContent=c;b.setAttribute('aria-pressed',c===filter);b.onclick=()=>{filter=c;renderShop();if(window.gsap&&!calm)gsap.from('#grid .card',{y:40,opacity:0,stagger:.07,duration:.6})};f.append(b)});
@@ -97,18 +110,21 @@ function renderShop(){
   const list=P.filter(p=>!p.hidden&&(filter==='All'||p.c===filter));
   if(!list.length){g.innerHTML='<p style="grid-column:1/-1;color:var(--muted)">No pieces in this category yet.</p>';return}
   list.forEach((it,i)=>{const d=document.createElement('article');d.className='card';const bg=bgOf(it);
-    d.innerHTML='<a class="niche'+(i%2&&!bg?' green':'')+'"'+(bg?' style="background:'+bg+'"':'')+' href="#product-'+it.id+'" aria-label="'+esc(it.n)+'">'+picture(it)+'</a><h3><a href="#product-'+it.id+'">'+esc(it.n)+'</a></h3><span class="price">'+priceHtml(it)+'</span><button class="btn">Add to cart</button>';
+    d.innerHTML='<a class="niche'+(i%2&&!bg?' green':'')+'"'+(bg?' style="background:'+bg+'"':'')+' href="#product-'+it.id+'" aria-label="'+esc(it.n)+'">'+picture(it)+'</a><h3><a href="#product-'+it.id+'">'+esc(it.n)+'</a></h3><span class="price">'+priceHtml(it)+'</span><button class="btn">'+(sizesOf(it).length?'Choose size':'Add to cart')+'</button>';
     d.querySelector('button').onclick=e=>addProduct(it,1,e.currentTarget);g.append(d)});
 }
 function renderProduct(id){
   const it=byId(id)||P.find(x=>!x.hidden)||P[0];if(!it)return;let q=1,fin=0;const cs=colorsOf(it),bg=bgOf(it);
   const imgs=it.imgs&&it.imgs.length?it.imgs:[];
   document.title=it.n+' | Maison Corinth';
-  $('#pdp').innerHTML='<a class="back" href="#shop">Back to the gallery</a><div class="pdp"><div><div class="niche" id="pdpNiche"'+(bg?' style="background:'+bg+'"':'')+'>'+picture(it,0)+'</div>'+(imgs.length>1?'<div class="thumbs" id="pdpThumbs">'+imgs.map((u,i)=>'<button type="button" aria-pressed="'+(i===0)+'" data-u="'+u+'"><img src="'+u+'" alt="'+esc(it.n)+' view '+(i+1)+'" loading="lazy"></button>').join('')+'</div>':'')+'</div><div>'+(it.c?'<span class="eyebrow">'+esc(it.c)+'</span>':'')+'<h1 style="font-size:clamp(2rem,4vw,3rem)">'+esc(it.n)+'</h1><p style="margin:14px 0;color:var(--muted);white-space:pre-line">'+esc(it.d||'')+'</p><div class="price" style="font-size:1.8rem">'+priceHtml(it)+'</div>'+(it.spec&&it.spec.length?'<ul class="spec" style="margin-top:14px">'+it.spec.map(s=>'<li>'+esc(s)+'</li>').join('')+'</ul>':'')+(cs.length?'<div class="opt"><span>Colour: <b id="pdpCol">'+esc(cs[0].n)+'</b></span><div class="fins" id="pdpFins">'+cs.map((c,i)=>'<button class="sw" aria-label="'+esc(c.n)+'" aria-pressed="'+(i===0)+'" style="background:'+esc(c.hex)+'"></button>').join('')+'</div></div>':'')+'<div class="opt"><span>Quantity</span><div class="stepper"><button aria-label="One fewer">−</button><output>1</output><button aria-label="One more">+</button></div></div><div class="row" style="margin:28px 0"><button class="btn magnet" id="pdpAdd">Add to cart</button><button class="btn ghost" id="pdpTry" type="button">Try it on a wall</button></div><div class="facts"><div class="fact"><h3>Fixing</h3><p>Clean and dry the wall, apply a strong construction adhesive on the back of the piece, press for 30 seconds and let it cure for 24 hours.</p></div><div class="fact"><h3>Delivery and returns</h3><p>We dispatch within 3 to 5 working days. If a piece arrives damaged, send us photos on WhatsApp within 48 hours.</p></div></div><ul class="trust"><li><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h11v9H3z"/><path d="M14 10h4l3 3v3h-7z"/><circle cx="7" cy="18" r="1.8"/><circle cx="17" cy="18" r="1.8"/></svg><b>Fast delivery</b><span>Dispatched in 3 to 5 working days</span></li><li><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg><b>Easy returns</b><span>Damaged on arrival? Reported within 48 hours</span></li><li><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.2 7.8-8 9-4.8-1.2-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg><b>Secure payment</b><span>Safe online payment through Razorpay</span></li><li><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.5 5.5L20 9.3l-4 4 1 5.7-5-2.8-5 2.8 1-5.7-4-4 5.5-.8z"/></svg><b>Handcrafted finish</b><span>Cleaned by hand and checked piece by piece</span></li></ul></div></div>';
+  $('#pdp').innerHTML='<a class="back" href="#shop">Back to the gallery</a><div class="pdp"><div><div class="niche" id="pdpNiche"'+(bg?' style="background:'+bg+'"':'')+'>'+picture(it,0)+'</div>'+(imgs.length>1?'<div class="thumbs" id="pdpThumbs">'+imgs.map((u,i)=>'<button type="button" aria-pressed="'+(i===0)+'" data-u="'+u+'"><img src="'+u+'" alt="'+esc(it.n)+' view '+(i+1)+'" loading="lazy"></button>').join('')+'</div>':'')+'</div><div>'+(it.c?'<span class="eyebrow">'+esc(it.c)+'</span>':'')+'<h1 style="font-size:clamp(2rem,4vw,3rem)">'+esc(it.n)+'</h1><p style="margin:14px 0;color:var(--muted);white-space:pre-line">'+esc(it.d||'')+'</p><div class="price" id="pdpPrice" style="font-size:1.8rem">'+(sizesOf(it).length?rupee(sizesOf(it)[0].price):priceHtml(it))+'</div>'+(it.spec&&it.spec.length?'<ul class="spec" style="margin-top:14px">'+it.spec.map(s=>'<li>'+esc(s)+'</li>').join('')+'</ul>':'')+(cs.length?'<div class="opt"><span>Colour: <b id="pdpCol">'+esc(cs[0].n)+'</b></span><div class="fins" id="pdpFins">'+cs.map((c,i)=>'<button class="sw" aria-label="'+esc(c.n)+'" aria-pressed="'+(i===0)+'" style="background:'+esc(c.hex)+'"></button>').join('')+'</div></div>':'')+(sizesOf(it).length?'<div class="opt"><span>Size</span><div class="sizes" id="pdpSizes">'+sizesOf(it).map((s,i)=>'<button type="button" class="size" aria-pressed="'+(i===0)+'"><b>'+esc(s.name)+'</b>'+(dimText(s)?'<small>'+esc(dimText(s))+'</small>':'')+'<em>'+rupee(s.price)+'</em></button>').join('')+'</div></div>':'')+'<div class="opt"><span>Quantity</span><div class="stepper"><button aria-label="One fewer">−</button><output>1</output><button aria-label="One more">+</button></div></div><div class="row" style="margin:28px 0"><button class="btn magnet" id="pdpAdd">Add to cart</button><button class="btn ghost" id="pdpTry" type="button">Try it on a wall</button></div><div class="facts"><div class="fact"><h3>Fixing</h3><p>Clean and dry the wall, apply a strong construction adhesive on the back of the piece, press for 30 seconds and let it cure for 24 hours.</p></div><div class="fact"><h3>Delivery and returns</h3><p>We dispatch within 3 to 5 working days. If a piece arrives damaged, send us photos on WhatsApp within 48 hours. <a href="#refund">Read the refund policy</a></p></div></div><ul class="trust"><li><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h11v9H3z"/><path d="M14 10h4l3 3v3h-7z"/><circle cx="7" cy="18" r="1.8"/><circle cx="17" cy="18" r="1.8"/></svg><b>Fast delivery</b><span>Dispatched in 3 to 5 working days</span></li><li><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg><b>Easy returns</b><span>Damaged on arrival? Reported within 48 hours</span></li><li><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.2 7.8-8 9-4.8-1.2-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg><b>Secure payment</b><span>Safe online payment through Razorpay</span></li><li><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.5 5.5L20 9.3l-4 4 1 5.7-5-2.8-5 2.8 1-5.7-4-4 5.5-.8z"/></svg><b>Handcrafted finish</b><span>Cleaned by hand and checked piece by piece</span></li></ul></div></div>';
+  if(depth>0){const bk=$('#pdp .back');bk.textContent='Back';bk.onclick=e=>{e.preventDefault();history.back()}}
   const out=$('#pdp output'),[m,pl]=$$('#pdp .stepper button');
   m.onclick=()=>out.textContent=q=Math.max(1,q-1);pl.onclick=()=>out.textContent=q=Math.min(99,q+1);
-  $('#pdpAdd').onclick=e=>addProduct(it,q,e.currentTarget,cs.length?fin:undefined);
-  $('#pdpTry').onclick=()=>openTryChoice(it,cs.length?fin:0);
+  let si=0;
+  $$('#pdpSizes .size').forEach((b,i)=>b.onclick=()=>{si=i;$$('#pdpSizes .size').forEach((x,j)=>x.setAttribute('aria-pressed',i===j));$('#pdpPrice').textContent=rupee(sizesOf(it)[i].price)});
+  $('#pdpAdd').onclick=e=>addProduct(it,q,e.currentTarget,cs.length?fin:undefined,si);
+  $('#pdpTry').onclick=()=>{trySize={id:it.id,i:si};openTryChoice(it,cs.length?fin:0)};
   $$('#pdpFins .sw').forEach((s,i)=>s.onclick=()=>{fin=i;$$('#pdpFins .sw').forEach((x,j)=>x.setAttribute('aria-pressed',i===j));$('#pdpCol').textContent=cs[i].n;$('#pdpNiche').innerHTML=picture(it,i)});
   $$('#pdpThumbs button').forEach(b=>b.onclick=()=>{$$('#pdpThumbs button').forEach(x=>x.setAttribute('aria-pressed',x===b));$('#pdpNiche').innerHTML='<img src="'+b.dataset.u+'" alt="">'});
 }
@@ -165,7 +181,7 @@ function loadRzp(){return new Promise((res,rej)=>{if(window.Razorpay)return res(
 $('#place').onclick=async()=>{
   const btn=$('#place'),err=$('#payErr');err.textContent='';btn.disabled=true;
   try{
-    const items=trunk.map(x=>x.set?{set:x.set,qty:x.qty}:{pid:x.pid,qty:x.qty,colour:x.colour||''});
+    const items=trunk.map(x=>x.set?{set:x.set,qty:x.qty}:{pid:x.pid,qty:x.qty,colour:x.colour||'',size:x.size||''});
     const r=await api('/api/checkout',{items,shipping});
     await loadRzp();
     const rz=new Razorpay({key:r.rzp.key,amount:r.rzp.amount,currency:r.rzp.currency,order_id:r.rzp.orderId,name:'Maison Corinth',description:'Order '+r.orderNo,prefill:{name:shipping.name,contact:shipping.phone},theme:{color:'#B88A32'},
@@ -195,13 +211,25 @@ const ind=$('.indicator'), links=$$('nav a'); let current=null;
 const moveInd=a=>{if(!a){ind.style.width='0';return}ind.style.width=a.offsetWidth+'px';ind.style.transform='translateX('+a.offsetLeft+'px)'};
 links.forEach(a=>{a.addEventListener('pointerenter',()=>moveInd(a));a.addEventListener('focus',()=>moveInd(a))});
 $('nav').addEventListener('pointerleave',()=>moveInd(current));
-const PAGES=['shop','product','cart','checkout','payment','confirmed','house','help','account'];
+const PAGES=['shop','product','cart','checkout','payment','confirmed','house','help','account','refund'];
 let page='home', first=true;
+/* every history entry remembers its scroll position, so Back lands where the visitor was */
+const bootState=Object.assign({},history.state);delete bootState.mk;delete bootState.md;
+const scrollMem={};let entry=null,depth=0,entryN=0;
+if('scrollRestoration' in history)history.scrollRestoration='manual';
+function trackEntry(){
+  if(entry!==null)scrollMem[entry]=scrollY;
+  const st=history.state;
+  if(st&&st.mk){entry=st.mk;depth=st.md||0;return scrollMem[entry]}
+  depth=entry===null?0:depth+1;entry=Date.now()+'-'+(++entryN);
+  history.replaceState(Object.assign({},bootState,{mk:entry,md:depth}),'');
+}
 const openCart=()=>{drawer.classList.add('open');scrim.classList.add('on');setTimeout(()=>$('#closeCart').focus(),60)};
 const closeCart=()=>{drawer.classList.remove('open');scrim.classList.remove('on')};
 const HOME_TITLE='Maison Corinth | Decorative Wall Mouldings, Corners & Ornaments';
-const PAGE_TITLE={shop:'Shop wall mouldings and corners',cart:'Your cart',checkout:'Checkout',payment:'Payment',confirmed:'Order confirmed',house:'The house',help:'Help and contact',account:'Your account'};
+const PAGE_TITLE={shop:'Shop wall mouldings and corners',cart:'Your cart',checkout:'Checkout',payment:'Payment',confirmed:'Order confirmed',house:'The house',help:'Help and contact',account:'Your account',refund:'Refund and return policy'};
 function route(){
+  const savedY=trackEntry();
   let h=location.hash.slice(1), arg='';
   if(h.startsWith('product-')){arg=h.slice(8);h='product'}
   if(h.startsWith('shop-')){const c=DATA.categories.find(x=>x.slug===h.slice(5));filter=c?c.name:'All';h='shop'}
@@ -223,7 +251,9 @@ function route(){
     document.documentElement.style.scrollBehavior='auto';
     const target=anchor&&document.getElementById(anchor);
     dispatchEvent(new Event('resize'));
-    scrollTo(0,target?target.getBoundingClientRect().top+scrollY:0);
+    const y=savedY!=null?savedY:(target?target.getBoundingClientRect().top+scrollY:0);
+    scrollTo(0,y);
+    if(savedY!=null)requestAnimationFrame(()=>{document.documentElement.style.scrollBehavior='auto';scrollTo(0,y);document.documentElement.style.scrollBehavior=''});
     document.documentElement.style.scrollBehavior='';
     $('header').classList.toggle('solid',next!=='home'||scrollY>40);
     current=links.find(a=>a.getAttribute('href')==='#'+(next==='product'?'shop':next))||null;moveInd(current);
@@ -313,17 +343,19 @@ function twCamera(done){
   };
   start();
 }
+const twPhone=()=>matchMedia('(max-width:640px)').matches;
 function twSiteWall(color){
-  const W=1400,H=900,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+  const tall=twPhone()&&innerHeight>innerWidth;
+  const W=tall?900:1400,H=tall?1300:900,fy=H-158,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
   x.fillStyle=color;x.fillRect(0,0,W,H);
   const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'rgba(255,255,255,.38)');g.addColorStop(.6,'rgba(255,255,255,0)');g.addColorStop(1,'rgba(0,0,0,.08)');x.fillStyle=g;x.fillRect(0,0,W,H);
   x.fillStyle='rgba(255,255,255,.55)';x.fillRect(0,0,W,46);x.strokeStyle='#B88A32';x.lineWidth=4;x.strokeRect(0,0,W,46);
-  [[70,110,360,600],[520,110,360,600],[970,110,360,600]].forEach(([a,b,w,h])=>{
+  (tall?[[60,110,360,fy-142],[480,110,360,fy-142]]:[[70,110,360,600],[520,110,360,600],[970,110,360,600]]).forEach(([a,b,w,h])=>{
     x.strokeStyle='#B88A32';x.lineWidth=6;x.strokeRect(a,b,w,h);x.strokeStyle='#E7C56E';x.lineWidth=2;x.strokeRect(a+14,b+14,w-28,h-28);
     x.fillStyle='rgba(255,255,255,.18)';x.fillRect(a+14,b+14,w-28,h-28)});
-  x.fillStyle='rgba(255,255,255,.6)';x.fillRect(0,742,W,34);x.strokeStyle='#B88A32';x.lineWidth=3;x.strokeRect(0,742,W,34);
-  const f=x.createLinearGradient(0,776,0,H);f.addColorStop(0,'#D9A97A');f.addColorStop(1,'#B98557');x.fillStyle=f;x.fillRect(0,776,W,H-776);
-  x.strokeStyle='rgba(0,0,0,.12)';x.lineWidth=2;for(let i=0;i<5;i++){x.beginPath();x.moveTo(0,800+i*24);x.lineTo(W,800+i*24);x.stroke()}
+  x.fillStyle='rgba(255,255,255,.6)';x.fillRect(0,fy,W,34);x.strokeStyle='#B88A32';x.lineWidth=3;x.strokeRect(0,fy,W,34);
+  const f=x.createLinearGradient(0,fy+34,0,H);f.addColorStop(0,'#D9A97A');f.addColorStop(1,'#B98557');x.fillStyle=f;x.fillRect(0,fy+34,W,H-fy-34);
+  x.strokeStyle='rgba(0,0,0,.12)';x.lineWidth=2;for(let i=0;i<5;i++){x.beginPath();x.moveTo(0,fy+58+i*24);x.lineTo(W,fy+58+i*24);x.stroke()}
   return c.toDataURL('image/jpeg',.92);
 }
 
@@ -387,7 +419,7 @@ function openTryEditor(bgUrl,firstIt,firstFin,site){
   function select(o){sel=o;syncCtl()}
   function addItem(it,fin,base){
     if(items.length>=MAXALL){toast('You can place up to '+MAXALL+' pieces');return}
-    const o={id:++uidn,it,fin:fin||0,x:base?Math.min(.95,base.x+.06):.5,y:base?Math.min(.95,base.y+.06):.5,w:base?base.w:.22,r:base?base.r:0,flip:base?base.flip:false};
+    const o={id:++uidn,it,fin:fin||0,x:base?Math.min(.95,base.x+.06):.5,y:base?Math.min(.95,base.y+.06):.5,w:base?base.w:(twPhone()?.4:.22),r:base?base.r:0,flip:base?base.flip:false};
     const e=document.createElement('div');e.className='tw-item';e.dataset.id=o.id;
     e.innerHTML='<img alt="" draggable="false" src="'+twSrc(it,o.fin)+'"><span class="tw-h tw-rot" title="Turn"></span><span class="tw-h tw-rs" title="Resize"></span>';
     o.el=e;items.push(o);stage.append(e);select(o);
@@ -427,7 +459,7 @@ function openTryEditor(bgUrl,firstIt,firstFin,site){
   m.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{m.querySelectorAll('[data-p]').forEach(x=>x.setAttribute('aria-pressed',x===b));bg.src=twSiteWall(PAINT[+b.dataset.p][1])});
   A('cart').onclick=e=>{
     const cnt=new Map();items.forEach(o=>cnt.set(o.it,(cnt.get(o.it)||0)+1));
-    cnt.forEach((n,p)=>addProduct(p,n,e.currentTarget));
+    cnt.forEach((n,p)=>addProduct(p,n,e.currentTarget,undefined,trySize&&trySize.id===p.id?trySize.i:0));
   };
   A('dl').onclick=()=>{
     try{
@@ -515,8 +547,8 @@ function roomScroll(){
 addEventListener('scroll',roomScroll,{passive:true});addEventListener('resize',roomScroll);
 $$('#acc h3 button').forEach((b,i)=>b.onclick=()=>{scrollTo({top:roomsEl.getBoundingClientRect().top+scrollY+(i+.5)/rooms.length*roomSpan(),behavior:calm?'auto':'smooth'})});
 show(0,true);
-}
 roomScroll();
+}
 
 /* ---------- design cards ---------- */
 const cardFin={};
@@ -526,7 +558,7 @@ function renderCards(){
   FEATURED.forEach((it,n)=>{
     const id=it.id;cardFin[id]=cardFin[id]||0;
     const c=document.createElement('article');c.className='pcard rv';c.style.setProperty('--d',n*90);c.dataset.id=id;
-    c.innerHTML=(it.tag?'<span class="tag">'+esc(it.tag)+'</span>':'')+'<div class="pimg" data-id="'+id+'"'+(bgOf(it)?' style="background:'+bgOf(it)+'"':'')+' title="Drag me to the cart'+(it.k==='custom'?'':' or the wall')+'"><span class="grip" aria-hidden="true">⋮⋮</span><span class="pic">'+picture(it,0)+'</span></div><h3><a class="plink" href="#product-'+id+'">'+esc(it.s0)+'</a></h3><p class="pd">'+esc(it.d||'')+'</p><ul class="spec">'+(it.spec||[]).map(s=>'<li>'+esc(s)+'</li>').join('')+'</ul>'+(colorsOf(it).length?'<div class="fins" role="group" aria-label="Colour">'+colorsOf(it).map((f,i)=>'<button class="sw" aria-label="'+esc(f.n)+'" aria-pressed="'+(i===0)+'" style="background:'+esc(f.hex)+'"></button>').join('')+'</div>':'')+'<div class="prow"><span class="price">'+rupee(it.p)+'<small>'+(it.k==='corner'&&it.style3d?'set of 4':'each')+'</small></span><button class="btn add">Add to cart</button></div>';
+    c.innerHTML=(it.tag?'<span class="tag">'+esc(it.tag)+'</span>':'')+'<div class="pimg" data-id="'+id+'"'+(bgOf(it)?' style="background:'+bgOf(it)+'"':'')+' title="Drag me to the cart"><span class="grip" aria-hidden="true">⋮⋮</span><span class="pic">'+picture(it,0)+'</span></div><h3><a class="plink" href="#product-'+id+'">'+esc(it.s0)+'</a></h3><p class="pd">'+esc(it.sd||'')+'</p><ul class="spec">'+(it.spec||[]).map(s=>'<li>'+esc(s)+'</li>').join('')+'</ul>'+(colorsOf(it).length?'<div class="fins" role="group" aria-label="Colour">'+colorsOf(it).map((f,i)=>'<button class="sw" aria-label="'+esc(f.n)+'" aria-pressed="'+(i===0)+'" style="background:'+esc(f.hex)+'"></button>').join('')+'</div>':'')+'<div class="prow"><span class="price">'+fromTxt(it)+rupee(it.p)+'<small>'+(it.k==='corner'&&it.style3d?'set of 4':'each')+'</small></span><button class="btn add">'+(sizesOf(it).length?'Choose size':'Add to cart')+'</button></div>';
     box.append(c);
     const pic=c.querySelector('.pic');
     c.querySelectorAll('.sw').forEach((s,i)=>s.onclick=()=>{cardFin[id]=i;c.querySelectorAll('.sw').forEach((x,j)=>x.setAttribute('aria-pressed',i===j));const img=pic.firstElementChild;if(img&&img.animate)img.animate([{opacity:1},{opacity:0,transform:'scale(.9) rotate(-6deg)'}],{duration:160}).onfinish=()=>{pic.innerHTML=picture(it,i);const n2=pic.firstElementChild;n2&&n2.animate&&n2.animate([{opacity:0,transform:'scale(1.1) rotate(6deg)'},{opacity:1,transform:'none'}],{duration:320,easing:'cubic-bezier(.2,.8,.2,1)'})};else pic.innerHTML=picture(it,i)});
@@ -555,7 +587,7 @@ function startDrag(e,payload){
   const sx=e.clientX,sy=e.clientY;let on=false,ghost=null,last={x:sx,y:sy};
   const mv=ev=>{
     last={x:ev.clientX,y:ev.clientY};
-    if(!on){if(Math.hypot(last.x-sx,last.y-sy)<7)return;on=true;ghost=mkGhost(payload);document.body.classList.add('dragging');wallHot(payload,true)}
+    if(!on){if(Math.hypot(last.x-sx,last.y-sy)<7)return;on=true;ghost=mkGhost(payload);document.body.classList.add('dragging')}
     ev.preventDefault();
     ghost.style.transform='translate3d('+(last.x-64)+'px,'+(last.y-64)+'px,0) rotate(-7deg)';
     hover(last.x,last.y,payload);
@@ -565,15 +597,12 @@ function startDrag(e,payload){
     if(!on)return;lastDrag=performance.now();
     document.body.classList.remove('dragging');
     drop(last.x,last.y,payload,ghost,ev.type==='pointercancel');
-    wallHot(payload,false);
   };
   addEventListener('pointermove',mv,{passive:false});addEventListener('pointerup',end);addEventListener('pointercancel',end);
 }
 function hover(x,y,p){
   const t=document.elementFromPoint(x,y),over=!!(t&&t.closest('#cartDrop,#openCart'));
   cartDrop.classList.toggle('over',over);$('#openCart').classList.toggle('over',over);
-  const n=t&&t.closest('#wallStage')?nearestSlot(byId(p.pid).k,x,y):null;
-  slotEls.forEach((b,i)=>b.classList.toggle('near',i===n));
 }
 function ghostTo(g,x,y,scale,ms,remove=true){
   g.style.transition='transform '+ms+'ms cubic-bezier(.5,0,.8,.4),opacity '+ms+'ms';
@@ -582,156 +611,19 @@ function ghostTo(g,x,y,scale,ms,remove=true){
 }
 function drop(x,y,p,ghost,cancel){
   const t=document.elementFromPoint(x,y),it=byId(p.pid);
-  slotEls.forEach(b=>b.classList.remove('near','lifting'));cartDrop.classList.remove('over');$('#openCart').classList.remove('over');
+  cartDrop.classList.remove('over');$('#openCart').classList.remove('over');
   if(!cancel&&t&&t.closest('#cartDrop,#openCart')&&p.from==null){
     const b=$('#openCart').getBoundingClientRect();ghostTo(ghost,b.left+b.width/2,b.top+b.height/2,.15,420);
     setTimeout(()=>addProduct(it,1,null,p.fin||0),380);return;
   }
-  if(!cancel&&t&&t.closest('#wallStage')){
-    const n=nearestSlot(it.k,x,y);
-    if(n!=null){const r=slotEls[n].getBoundingClientRect();ghostTo(ghost,r.left+r.width/2,r.top+r.height/2,.9,180);
-      setTimeout(()=>{if(p.from!=null&&p.from!==n)clearSlot(p.from);placeOrFill(n,p.pid)},150);return}
-  }
-  if(p.from!=null){ghostTo(ghost,x,y+40,.1,300);removePiece(p.from);return}
   const o=p.origin&&p.origin.getBoundingClientRect();
   if(o)ghostTo(ghost,o.left+o.width/2,o.top+o.height/2,.7,380);else ghostTo(ghost,x,y,.1,250);
 }
 
-/* ---------- wall designer ---------- */
-const CS=84,AS=250,US=96,OFF=6;
-const SL=[];
-[[44,44,174,430],[206,44,494,430],[526,44,656,430]].forEach(([x0,y0,x1,y1])=>{
-  [[x0,y0,0,0],[x1,y0,1,0],[x0,y1,0,1],[x1,y1,1,1]].forEach(([x,y,fx,fy])=>{
-    const pad=.085*CS;
-    SL.push({t:'corner',l:fx?x+OFF+pad-CS:x-OFF-pad,tp:fy?y+OFF+pad-CS:y-OFF-pad,s:CS,fx,fy});
-  });
-});
-SL.push({t:'arch',l:350-AS/2,tp:156-AS/2,s:AS,fx:0,fy:1});
-[109,350,591].forEach(cx=>SL.push({t:'urn',l:cx-US/2,tp:448-US,s:US,fx:0,fy:1}));
-const placed=new Array(SL.length).fill(null);
-const slotEls=[];
-let wallFin=0,selCorner='acanthus',fillAll=false;
-const slotsEl=$('#slots');
-const SLOTNAME={corner:'corner',arch:'arch',urn:'urn'};
-SL.forEach((s,i)=>{
-  const b=document.createElement('button');b.className='slot t-'+s.t;b.dataset.i=i;
-  b.style.cssText='left:'+(s.l/7)+'%;top:'+(s.tp/5.6)+'%;width:'+(s.s/7)+'%;height:'+(s.s/5.6)+'%';
-  b.setAttribute('aria-label','Empty '+SLOTNAME[s.t]+' spot. Press to place the selected design.');
-  b.innerHTML='<span class="gh"></span><span class="pc" style="transform:scale('+(s.fx?-1:1)+','+(s.fy?1:-1)+')"></span><span class="x" role="button" aria-label="Remove piece">×</span>';
-  slotsEl.append(b);slotEls.push(b);
-  b.addEventListener('click',e=>{
-    if(performance.now()-lastDrag<300)return;
-    if(e.target.closest('.x')){removePiece(i);return}
-    if(!placed[i])placeOrFill(i,pidFor(s.t));
-  });
-  b.addEventListener('pointerdown',e=>{
-    if(!placed[i]||e.target.closest('.x'))return;
-    const img=b.querySelector('img');b.classList.add('lifting');
-    startDrag(e,{pid:placed[i],from:i,fin:wallFin,src:img&&img.src,origin:b});
-    const un=()=>{b.classList.remove('lifting');removeEventListener('pointerup',un)};addEventListener('pointerup',un);
-  });
-});
-function pidFor(t){return t==='corner'?selCorner:t}
-function nearestSlot(kind,x,y){
-  let best=null,bd=1e9;
-  SL.forEach((s,i)=>{if(s.t!==kind)return;const r=slotEls[i].getBoundingClientRect(),d=Math.hypot(x-(r.left+r.width/2),y-(r.top+r.height/2));if(d<bd){bd=d;best=i}});
-  const W=$('#wallStage').getBoundingClientRect().width;
-  return best!=null&&bd<Math.max(60,W*.15)?best:null;
-}
-function wallHot(p,on){const k=byId(p.pid).k;slotEls.forEach((b,i)=>b.classList.toggle('hot',on&&SL[i].t===k))}
-function paintSlot(i){
-  const b=slotEls[i],v=placed[i],pc=b.querySelector('.pc');b.classList.toggle('filled',!!v);
-  if(v){const it=byId(v);pc.innerHTML=pic3(it,wallFin,'flat');b.setAttribute('aria-label',it.s0+' placed. Drag to move, or press the cross to remove.')}
-  else{pc.innerHTML='';b.setAttribute('aria-label','Empty '+SLOTNAME[SL[i].t]+' spot. Press to place the selected design.')}
-}
-function popFx(i){
-  const b=slotEls[i];b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop');setTimeout(()=>b.classList.remove('pop'),850);
-  if(calm||!b.animate)return;
-  const el=b.querySelector('.pc').firstElementChild;
-  el&&el.animate([{transform:'translateY(-40px) scale(1.55)',opacity:0},{transform:'translateY(4px) scale(.96)',opacity:1,offset:.6},{transform:'none',opacity:1}],{duration:680,easing:'cubic-bezier(.3,.9,.4,1)'});
-  for(let k=0;k<9;k++){const sp=document.createElement('i');sp.className='sp';b.append(sp);const a=k/9*Math.PI*2,d=34+Math.random()*30;
-    sp.animate([{transform:'translate(0,0) scale(1)',opacity:1},{transform:'translate('+Math.cos(a)*d+'px,'+Math.sin(a)*d+'px) scale(0)',opacity:0}],{duration:620+Math.random()*250,easing:'cubic-bezier(.2,.7,.3,1)'}).onfinish=()=>sp.remove()}
-}
-function place(i,pid,anim=true){
-  const it=byId(pid);if(!it||SL[i].t!==it.k)return false;
-  placed[i]=pid;paintSlot(i);if(anim)popFx(i);updateSummary();return true;
-}
-function placeOrFill(n,pid){
-  const it=byId(pid);
-  if(fillAll&&it.k==='corner'){let d=0;SL.forEach((s,i)=>{if(s.t==='corner'){setTimeout(()=>place(i,pid),d);d+=55}})}
-  else place(n,pid);
-}
-function clearSlot(i){placed[i]=null;paintSlot(i);updateSummary()}
-function removePiece(i){
-  const b=slotEls[i];
-  if(!calm&&b.animate){const pc=b.querySelector('.pc');pc.animate([{transform:'none',opacity:1},{transform:'translateY(18px) scale(.5)',opacity:0}],{duration:240,fill:'forwards'}).onfinish=()=>clearSlot(i)}else clearSlot(i);
-}
-function clearAll(){placed.forEach((v,i)=>{if(v)setTimeout(()=>removePiece(i),i*30)})}
-function autoDress(){
-  const seq=SL.map((s,i)=>i);let d=0;
-  placed.forEach((v,i)=>{if(v){placed[i]=null;paintSlot(i)}});
-  seq.forEach(i=>{setTimeout(()=>place(i,pidFor(SL[i].t)),d);d+=70});
-}
-function lines(){
-  const cnt={};placed.forEach(p=>{if(p)cnt[p]=(cnt[p]||0)+1});
-  return Object.entries(cnt).map(([pid,n])=>{const it=byId(pid),qty=it.k==='corner'?Math.ceil(n/4):n;return{pid,it,n,qty,price:it.p*qty}});
-}
-function updateSummary(){
-  const L=lines(),tot=L.reduce((a,l)=>a+l.price,0),filled=placed.filter(Boolean).length;
-  $('#sum').innerHTML=L.length?L.map(l=>'<li><span>'+esc(l.it.s0)+(l.it.k==='corner'?'s':'')+' × '+l.n+'<small>'+(l.it.k==='corner'?l.qty+(l.qty>1?' sets':' set')+' of 4':l.qty+' pc')+'</small></span><span>'+rupee(l.price)+'</span></li>').join(''):'<li class="none">Nothing placed yet. Drag a piece onto the wall.</li>';
-  $('#wTotal').textContent=rupee(tot);$('#doneTxt').textContent=filled+' of '+SL.length+' spots';$('#meter').style.width=(filled/SL.length*100)+'%';$('#addWall').disabled=!filled;
-}
-function renderTray(){
-  const tray=$('#tray');
-  tray.innerHTML=HOME.map(id=>{const it=byId(id);return '<div class="ti" data-id="'+id+'" role="button" tabindex="0" aria-pressed="'+(id===selCorner)+'" title="'+esc(it.s0)+'"><span class="grip" aria-hidden="true">⋮⋮</span><span class="pic">'+pic3(it,wallFin,'card')+'</span><span>'+it.s0.split(' ')[0]+'</span></div>'}).join('');
-  $$('#tray .ti').forEach(t=>{
-    const id=t.dataset.id,it=byId(id);
-    t.addEventListener('pointerdown',e=>{const im=t.querySelector('img');startDrag(e,{pid:id,from:null,fin:wallFin,src:im&&im.src,origin:t})});
-    const sel=()=>{if(performance.now()-lastDrag<300)return;if(it.k==='corner'){selCorner=id;$$('#tray .ti').forEach(x=>x.setAttribute('aria-pressed',x.dataset.id===id));$('#selName').textContent=it.s0.split(' ')[0]}else toast(it.s0+': drag it onto the wall')};
-    t.addEventListener('click',sel);t.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();sel()}});
-  });
-}
-$('#wFins').innerHTML=FIN.map((f,i)=>'<button class="sw" aria-label="'+f.n+'" aria-pressed="'+(i===0)+'" style="background:'+f.hex+'"></button>').join('');
-$$('#wFins .sw').forEach((b,i)=>b.onclick=()=>{wallFin=i;$$('#wFins .sw').forEach((x,j)=>x.setAttribute('aria-pressed',i===j));$('#finName').textContent=FIN[i].n;placed.forEach((v,k)=>v&&paintSlot(k));renderTray()});
-$('#wPaint').innerHTML=PAINT.map((c,i)=>'<button class="sw" aria-label="'+c[0]+'" aria-pressed="'+(i===0)+'" style="background:'+c[1]+'"></button>').join('');
-$$('#wPaint .sw').forEach((b,i)=>b.onclick=()=>{$$('#wPaint .sw').forEach((x,j)=>x.setAttribute('aria-pressed',i===j));$('#paintName').textContent=PAINT[i][0];$('#wallStage').style.setProperty('--wallc',PAINT[i][1])});
-$('#fillAll').onclick=e=>{fillAll=!fillAll;e.currentTarget.setAttribute('aria-pressed',fillAll)};
-$('#autoDress').onclick=autoDress;$('#clearWall').onclick=clearAll;
-$('#addWall').onclick=e=>{lines().forEach(l=>add(l.pid+'-'+wallFin,l.it.n+', '+FIN[wallFin].n.toLowerCase(),l.it.p,l.qty,e.currentTarget,{pid:l.pid,finish:wallFin,colour:FIN[wallFin].n},true));toast('Your wall design is in the cart')};
-/* centre ornament + auto-dress when the section arrives */
-(function(){
-  const NS='http://www.w3.org/2000/svg',host=$('#meds');if(!host)return;
-  const mk=(n,a,par)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);(par||host).append(e);return e};
-  function lotus(cx,cy,r,delay){
-    const g=mk('g',{class:'med',style:'transition-delay:'+delay+'s'});
-    for(let i=0;i<12;i++)mk('ellipse',{cx:cx,cy:cy-r*.62,rx:r*.17,ry:r*.4,transform:'rotate('+i*30+' '+cx+' '+cy+')',fill:i%2?'#F6D98F':'#E7B95A',stroke:'#B88A32','stroke-width':.9},g);
-    for(let i=0;i<8;i++)mk('ellipse',{cx:cx,cy:cy-r*.36,rx:r*.1,ry:r*.24,transform:'rotate('+(i*45+22)+' '+cx+' '+cy+')',fill:'#FFF3D0',stroke:'#B88A32','stroke-width':.8},g);
-    mk('circle',{cx:cx,cy:cy,r:r*.17,fill:'#D9A03A',stroke:'#8A6A24','stroke-width':1},g);
-    mk('circle',{cx:cx,cy:cy,r:r*1.02,fill:'none',stroke:'#C29B4B','stroke-width':1.4,'stroke-dasharray':'2 4'},g);
-  }
-  lotus(350,312,36,.2);lotus(262,312,22,.6);lotus(438,312,22,.6);
-  [[236,70],[464,70]].forEach(([x,y],i)=>{
-    mk('path',{class:'vine',style:'transition-delay:'+(.8+i*.15)+'s',d:'M'+x+' '+y+'C'+(x+i*-0+16)+' 150 '+(x-16)+' 230 '+x+' 340',fill:'none',stroke:'#C29B4B','stroke-width':2.2,'stroke-linecap':'round'});
-    for(let k=0;k<5;k++)mk('circle',{class:'med',style:'transition-delay:'+(1+k*.14)+'s',cx:x+(k%2?5:-5),cy:100+k*52,r:4.2,fill:'#E7B95A',stroke:'#B88A32'});
-  });
-  [[350,382],[262,382],[438,382]].forEach(([x,y],i)=>lotus(x,y,i?10:13,1.1));
-  const wd=$('#wall-designer'),ca=$('#centerArt');
-  const run=()=>{ca.classList.add('on');setTimeout(autoDress,calm?0:650)};
-  if(!('IntersectionObserver' in window)){run();return}
-  const o=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){o.disconnect();run()}},{threshold:.3});o.observe(wd);
-})();
-/* draw the rails on scroll */
-(function(){
-  const paths=$$('#rails path');paths.forEach(p=>{p.style.strokeDasharray=1;p.style.strokeDashoffset=calm?0:1});
-  if(calm)return;
-  const o=new IntersectionObserver(es=>{if(es[0].isIntersecting){o.disconnect();paths.forEach((p,i)=>{p.style.transition='stroke-dashoffset 1.6s cubic-bezier(.5,0,.2,1) '+(i%3)*.18+'s';p.style.strokeDashoffset=0})}},{threshold:.25});
-  o.observe($('#wallStage'));
-})();
-
 /* ---------- cursor and magnet ---------- */
 if(fine&&!calm&&window.gsap){
   const ring=$('#ring'), rx=gsap.quickTo(ring,'x',{duration:.35,ease:'power3'}), ry=gsap.quickTo(ring,'y',{duration:.35,ease:'power3'});
-  addEventListener('pointermove',e=>{ring.style.opacity=1;rx(e.clientX);ry(e.clientY);ring.classList.toggle('big',!!e.target.closest('a,button,.pimg,.ti,.slot.filled'))},{passive:true});
+  addEventListener('pointermove',e=>{ring.style.opacity=1;rx(e.clientX);ry(e.clientY);ring.classList.toggle('big',!!e.target.closest('a,button,.pimg'))},{passive:true});
   $$('.magnet').forEach(b=>{b.addEventListener('pointermove',e=>{const r=b.getBoundingClientRect();gsap.to(b,{x:(e.clientX-r.left-r.width/2)*.18,y:(e.clientY-r.top-r.height/2)*.3,duration:.4})});b.addEventListener('pointerleave',()=>gsap.to(b,{x:0,y:0,duration:.7,ease:'elastic.out(1,.4)'}))});
 }
 
@@ -750,7 +642,7 @@ const frz=$$('.frieze');
 if(!calm)addEventListener('scroll',()=>frz.forEach(f=>f.style.backgroundPositionX=(-scrollY*.25)+'px'),{passive:true});
 
 /* ---------- boot ---------- */
-renderTrunk();renderCategories();renderCards();renderTray();updateSummary();applySettings();paintAcct();
+renderTrunk();renderCategories();renderCards();applySettings();paintAcct();
 addEventListener('hashchange',route);route();onScroll();
 
 /* ---------- loader ---------- */
@@ -875,7 +767,7 @@ function makeThumbs(){
 }
 
 /* ---- hero: a walk through a palace ---- */
-const hTris=$('#hTris'),hFps=$('#hFps'),hScan=$('#hScan');
+
 function marbleTex(){
   const c=document.createElement('canvas');c.width=c.height=512;const g=c.getContext('2d');
   g.fillStyle='#f1eadb';g.fillRect(0,0,512,512);
@@ -1155,7 +1047,6 @@ function hero(){
     if(st!==stage){stage=st;dl.forEach((l,i)=>l.classList.toggle('on',i===st))}
     A.visible=z>-14;B.visible=z>-34&&z<24;
     R.render(scene,cam);
-    hScan.textContent='DEPTH '+(34-z).toFixed(1)+' m';
     return R.info.render.triangles;
   };
 }
@@ -1175,7 +1066,7 @@ function showcase(){
     box.append(c);return c});
   function fill(){
     const it=list[active];
-    $('#shCat').textContent=it.c||'Featured pieces';$('#shName').textContent=it.n;$('#shDesc').textContent=it.d||'';
+    $('#shCat').textContent=it.c||'Featured pieces';$('#shName').textContent=it.n;$('#shDesc').textContent=it.sd||'';
     $('#shSpec').innerHTML=(it.spec||[]).slice(0,4).map(x=>'<li>'+esc(x)+'</li>').join('');
     $('#shPrice').innerHTML=priceHtml(it);$('#shView').href='#product-'+it.id;
     $('#shCount').textContent=String(active+1).padStart(2,'0')+' / '+String(N).padStart(2,'0');
@@ -1221,15 +1112,13 @@ function showcase(){
 
 /* ---- start ---- */
 thumb=makeThumbs();
-renderCategories();renderCards();renderTray();renderTrunk();placed.forEach((v,k)=>v&&paintSlot(k));if(page==='shop')renderShop();if(page==='product')renderProduct(location.hash.slice(9));
+renderCategories();renderCards();renderTrunk();if(page==='shop')renderShop();if(page==='product')renderProduct(location.hash.slice(9));
 const hd=hero();showcase();
 const views=[{el:$('#hero'),draw:hd,on:false,hero:true}];
 views.forEach(v=>{new IntersectionObserver(es=>v.on=es[0].isIntersecting,{rootMargin:'120px'}).observe(v.el);v.draw(0)});
-let frames=0,ft=performance.now();
 const loop=ms=>{
   requestAnimationFrame(loop);if(document.hidden)return;
-  let tris=0;views.forEach(v=>{if(v.on){const r=v.draw(ms/1000);if(v.hero&&r)tris=r}});
-  frames++;if(ms-ft>600){hFps.textContent=Math.round(frames*1000/(ms-ft));frames=0;ft=ms;if(tris)hTris.textContent=tris.toLocaleString('en-US')}
+  views.forEach(v=>{if(v.on)v.draw(ms/1000)});
 };
 requestAnimationFrame(loop);
 onScroll();

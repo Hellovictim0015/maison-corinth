@@ -15,9 +15,9 @@ export async function POST(req) {
   if (error) return json({ error }, 400);
   const id = uid().slice(0, 13);
   await q(
-    `INSERT INTO products (id,name,short_name,slug,category_id,price,mrp,tag,description,specs,images,colors,bg,bg2,style,featured,active,sort_order)
-     VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,-1)`,
-    [id, v.name, v.short, await uniqueSlug('products', v.name), v.categoryId, v.price, v.mrp, v.tag, v.description, JSON.stringify(v.specs), JSON.stringify(v.images), JSON.stringify(v.colors), v.bg, v.bg2, v.style, v.featured, v.active],
+    `INSERT INTO products (id,name,short_name,slug,category_id,price,sizes,mrp,tag,short_desc,description,specs,images,colors,bg,bg2,style,featured,active,sort_order)
+     VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,-1)`,
+    [id, v.name, v.short, await uniqueSlug('products', v.name), v.categoryId, v.price, JSON.stringify(v.sizes), v.mrp, v.tag, v.shortDescription, v.description, JSON.stringify(v.specs), JSON.stringify(v.images), JSON.stringify(v.colors), v.bg, v.bg2, v.style, v.featured, v.active],
   );
   return json({ ok: true, id });
 }

@@ -170,7 +170,7 @@ function CategoryForm({ cat, onClose, onSaved }) {
 }
 
 /* ------------------------------------------------------------------ products */
-const blank = { name: '', shortName: '', categoryId: '', price: '', mrp: '', tag: '', description: '', specs: ['', '', ''], images: [], colors: [], bg: '#F6E7C6', bg2: '', style: '', featured: false, active: true };
+const blank = { name: '', shortName: '', categoryId: '', price: '', sizes: [], mrp: '', tag: '', shortDescription: '', description: '', specs: ['', '', ''], images: [], colors: [], bg: '#F6E7C6', bg2: '', style: '', featured: false, active: true };
 
 function Products() {
   const [list, setList] = useState([]);
@@ -212,6 +212,7 @@ function ProductForm({ prod, cats, onClose, onSaved }) {
   const set = (k, v) => setP((x) => ({ ...x, [k]: v }));
   const move = (i) => setP((x) => { const a = [...x.images]; const [m] = a.splice(i, 1); a.unshift(m); return { ...x, images: a }; });
   const setColor = (i, patch) => setP((x) => ({ ...x, colors: x.colors.map((c, j) => (j === i ? { ...c, ...patch } : c)) }));
+  const setSize = (i, patch) => setP((x) => ({ ...x, sizes: x.sizes.map((s, j) => (j === i ? { ...s, ...patch } : s)) }));
   const save = async () => {
     setErr(''); setBusy(true);
     try {
@@ -233,10 +234,11 @@ function ProductForm({ prod, cats, onClose, onSaved }) {
             <div className="field"><label>Category</label><select value={p.categoryId || ''} onChange={(e) => set('categoryId', e.target.value)}><option value="">No category</option>{cats.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></div>
           </div>
           <div className="grid3">
-            <div className="field"><label>Price (₹) *</label><input type="number" min="0" value={p.price} onChange={(e) => set('price', e.target.value)} /></div>
+            <div className="field"><label>Price (₹) *</label><input type="number" min="0" value={p.price} disabled={p.sizes.length > 0} onChange={(e) => set('price', e.target.value)} />{p.sizes.length > 0 && <small>Taken from the sizes below.</small>}</div>
             <div className="field"><label>MRP (₹, optional)</label><input type="number" min="0" value={p.mrp} onChange={(e) => set('mrp', e.target.value)} /></div>
             <div className="field"><label>Badge</label><input type="text" value={p.tag} onChange={(e) => set('tag', e.target.value)} placeholder="Best seller, New…" /></div>
           </div>
+          <div className="field"><label>Short description (shown on the home page)</label><input type="text" maxLength={200} value={p.shortDescription || ''} onChange={(e) => set('shortDescription', e.target.value)} placeholder="One line about the product" /><small>{(p.shortDescription || '').length}/200 characters. If left empty, the full description is used.</small></div>
           <div className="field"><label>Description</label><textarea value={p.description} onChange={(e) => set('description', e.target.value)} /></div>
           <div className="field"><label>Highlights (shown as small tags, up to 6)</label>
             <div className="grid3">{p.specs.map((s, i) => <input key={i} type="text" value={s} placeholder={['Leaf + scroll', '148 mm', '4 pcs'][i] || 'Highlight'} onChange={(e) => set('specs', p.specs.map((x, j) => (j === i ? e.target.value : x)))} />)}</div>
@@ -269,6 +271,20 @@ function ProductForm({ prod, cats, onClose, onSaved }) {
               <b>{p.shortName || p.name || 'Product name'}</b><span style={{ color: 'var(--goldd)' }}>{p.price ? rupee(p.price) : ''}</span>
             </div>
           </div>
+        </div>
+
+        <div className="sect"><h3>Sizes and prices</h3>
+          <p style={{ margin: '0 0 12px', color: 'var(--muted)' }}>Optional. Add a row for each size with its own price; the customer picks one. MRP is not used when sizes are added.</p>
+          {p.sizes.map((s, i) => <div className="sizerow" key={i}>
+            <input type="text" value={s.name} placeholder="Name, e.g. Small" onChange={(e) => setSize(i, { name: e.target.value })} />
+            <input type="number" min="0" step="any" value={s.width || ''} placeholder="Width" onChange={(e) => setSize(i, { width: e.target.value })} />
+            <span>×</span>
+            <input type="number" min="0" step="any" value={s.height || ''} placeholder="Height" onChange={(e) => setSize(i, { height: e.target.value })} />
+            <select value={s.unit} onChange={(e) => setSize(i, { unit: e.target.value })}><option value="cm">cm</option><option value="mm">mm</option></select>
+            <input type="number" min="1" value={s.price} placeholder="Price ₹" onChange={(e) => setSize(i, { price: e.target.value })} />
+            <button className="btn danger sm" onClick={() => set('sizes', p.sizes.filter((_, j) => j !== i))}>Remove</button>
+          </div>)}
+          {p.sizes.length < 8 && <button className="btn ghost sm" onClick={() => set('sizes', [...p.sizes, { name: ['Small', 'Medium', 'Large'][p.sizes.length] || '', width: '', height: '', unit: p.sizes[0]?.unit || 'cm', price: '' }])}>+ Add size</button>}
         </div>
 
         <div className="sect"><h3>Colours / finishes</h3>

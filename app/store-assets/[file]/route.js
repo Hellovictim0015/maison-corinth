@@ -2,7 +2,7 @@ import fs from 'fs/promises';
 import path from 'path';
 export const dynamic = 'force-dynamic';
 
-const FILES = { 'app.js': 'application/javascript; charset=utf-8', 'store.css': 'text/css; charset=utf-8' };
+const FILES = { 'app.js': 'application/javascript; charset=utf-8', 'store.css': 'text/css; charset=utf-8', 'logo.webp': 'image/webp' };
 
 // The storefront script and stylesheet live in /storefront (not /public).
 export async function GET(_req, { params }) {

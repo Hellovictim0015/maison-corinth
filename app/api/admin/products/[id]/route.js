@@ -11,8 +11,8 @@ export async function PUT(req, { params }) {
   const [old] = await q('SELECT images, colors FROM products WHERE id=?', [params.id]);
   if (!old) return json({ error: 'Not found.' }, 404);
   await q(
-    `UPDATE products SET name=?, short_name=?, slug=?, category_id=?, price=?, mrp=?, tag=?, description=?, specs=?, images=?, colors=?, bg=?, bg2=?, style=?, featured=?, active=? WHERE id=?`,
-    [v.name, v.short, await uniqueSlug('products', v.name, params.id), v.categoryId, v.price, v.mrp, v.tag, v.description, JSON.stringify(v.specs), JSON.stringify(v.images), JSON.stringify(v.colors), v.bg, v.bg2, v.style, v.featured, v.active, params.id],
+    `UPDATE products SET name=?, short_name=?, slug=?, category_id=?, price=?, sizes=?, mrp=?, tag=?, short_desc=?, description=?, specs=?, images=?, colors=?, bg=?, bg2=?, style=?, featured=?, active=? WHERE id=?`,
+    [v.name, v.short, await uniqueSlug('products', v.name, params.id), v.categoryId, v.price, JSON.stringify(v.sizes), v.mrp, v.tag, v.shortDescription, v.description, JSON.stringify(v.specs), JSON.stringify(v.images), JSON.stringify(v.colors), v.bg, v.bg2, v.style, v.featured, v.active, params.id],
   );
   const keep = new Set([...v.images, ...v.colors.map((c) => c.image)]);
   await pruneUnused(filesOfProduct(old).filter((f) => !keep.has(f)));

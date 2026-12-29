@@ -24,7 +24,7 @@ export async function POST(req) {
   const roomIds = [...new Set(raw.filter((i) => i.set).map((i) => str(i.set, 64)))];
   const rooms = roomIds.length ? await q('SELECT id,name,price,active FROM room_sets WHERE id IN (?)', [roomIds]) : [];
   const ids = [...new Set(raw.map((i) => str(i.pid, 64)).filter(Boolean))];
-  const prods = ids.length ? await q('SELECT id,name,price,active FROM products WHERE id IN (?)', [ids]) : [];
+  const prods = ids.length ? await q('SELECT id,name,price,sizes,active FROM products WHERE id IN (?)', [ids]) : [];
   const items = [];
   for (const i of raw) {
     const qty = Math.min(99, Math.max(1, int(i.qty, 1)));
@@ -35,7 +35,11 @@ export async function POST(req) {
     } else {
       const p = prods.find((x) => x.id === i.pid);
       if (!p || !p.active) return json({ error: 'An item in your cart is no longer available. Please remove it.' }, 400);
-      items.push({ pid: p.id, name: p.name, colour: str(i.colour, 40), price: p.price, qty });
+      const sizes = Array.isArray(p.sizes) ? p.sizes : [];
+      const size = sizes.find((x) => x.name === str(i.size, 40));
+      if (sizes.length && !size) return json({ error: `Please remove "${p.name}" from your cart and add it again with a size.` }, 400);
+      const label = size ? ` (${size.name}${size.width ? `, ${size.width} × ${size.height} ${size.unit}` : ''})` : '';
+      items.push({ pid: p.id, name: p.name + label, colour: str(i.colour, 40), price: size ? size.price : p.price, qty });
     }
   }
   const subtotal = items.reduce((a, x) => a + x.price * x.qty, 0);

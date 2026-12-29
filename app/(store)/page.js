@@ -15,7 +15,7 @@ export default async function Home() {
     url: SITE_URL + '/',
     description: DESC,
     ...(data.products.find((x) => x.images?.length) ? { image: uploadUrl(data.products.find((x) => x.images?.length).images[0]) } : {}),
-    logo: abs('/icon.svg'),
+    logo: abs('/icon.png'),
     ...(s.phone ? { telephone: s.phone } : {}),
     ...(s.email ? { email: s.email } : {}),
     ...(s.address ? { address: { '@type': 'PostalAddress', streetAddress: s.address, addressCountry: 'IN' } } : {}),

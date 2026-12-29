@@ -669,3 +669,36 @@ html.tw-lock,html.tw-lock body{overflow:hidden}
 .legal .credit a:hover{color:var(--gold)}
 
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+
+.pcard .pd{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+@media(max-width:640px){.pcard .pd{display:-webkit-box;-webkit-line-clamp:2;font-size:.78rem;min-height:0}}
+
+.brand img{width:66px;height:66px;display:block}
+.flogo{display:block;width:150px;height:150px;margin:0 auto 18px}
+@media(max-width:520px){.brand img{width:56px;height:56px}}
+
+.sizes{display:flex;flex-wrap:wrap;gap:10px}
+.size{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:104px;padding:10px 14px;border:1px solid var(--line);border-radius:14px;background:#fff;color:var(--ink);font:inherit;cursor:pointer}
+.size small{color:var(--muted);font-size:.75rem}
+.size em{font-style:normal;color:var(--goldd);font-size:.9rem}
+.size[aria-pressed=true]{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold)}
+.policy{max-width:780px;padding-bottom:70px}
+.policy article{margin:0 0 30px}
+.policy h2{font-size:1.45rem;margin-bottom:8px}
+.policy li{margin-bottom:6px}
+.legal a{text-decoration:underline}
+@media(max-width:640px){
+  .tw-ed .tw-top{padding:6px 10px;font-size:1rem}
+  .tw-ed .tw-top .btn{height:34px;padding:0 12px;font-size:.74rem}
+  .tw-hint{display:none}
+  .tw-stagewrap{padding:4px}
+  .tw-bar{gap:6px;padding:6px 8px calc(8px + env(safe-area-inset-bottom,0px));max-height:38dvh;overflow:auto}
+  .tw-ctl{gap:6px}
+  .tw-ctl label{flex:1 1 40%;gap:6px;font-size:.75rem}
+  .tw-ctl label.tw-chk{flex:0 0 auto}
+  .tw-ctl input[type=range]{flex:1;min-width:0;width:auto}
+  .tw-ctl .btn,.tw-sum .btn{min-height:32px;height:32px;padding:0 10px;font-size:.72rem}
+  .tw-paint .sw{width:24px;height:24px}
+  .tw-h{width:28px;height:28px}
+  .tw-rot{margin-left:-14px;top:-40px}
+}

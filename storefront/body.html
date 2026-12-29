@@ -4,7 +4,7 @@
 <div class="progress" id="prog"></div>
 
 <header id="top"><div class="wrap">
-  <a class="brand" href="#hero"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M5 5H35C34 12 26 13 24 8C23 5 27 4 28 7M5 5V35C12 34 13 26 8 24C5 23 4 27 7 28M9 9C22 9 29 16 29 22C29 28 21 28 21 23M9 9C9 22 16 29 22 29C28 29 28 21 23 21M9 9L26 26"/></svg>Maison Corinth</a>
+  <a class="brand" href="#hero"><img src="/store-assets/logo.webp" alt="My Homi Deco" width="66" height="66"></a>
   <nav aria-label="Main">
     <a href="#designs">Designs</a><a href="#wall-designer">Transform</a><a href="#showcase">Collection</a><a href="#rooms">Rooms</a><a href="#shop">Shop</a><a href="#help">Help</a>
     <span class="indicator" aria-hidden="true"></span>
@@ -30,8 +30,6 @@
     <div class="cap" data-a=".58" data-b=".78"><small>03 · The wall</small><span>Look closer. Each corner is carved.</span></div>
     <div class="cap last" data-a=".82" data-b="1.1"><small>04 · The layers</small><span>Printed one layer at a time.</span><a class="btn magnet" href="#designs">Meet the designs</a></div>
     <ol class="depth" id="depth" aria-hidden="true"><li class="on"><i></i>The gate</li><li><i></i>The hall</li><li><i></i>The wall</li><li><i></i>The layers</li></ol>
-    <div class="hud h1"><i></i>LIVE 3D · <span id="hFps">60</span> FPS · <span id="hTris">0</span> tris</div>
-    <div class="hud h2" id="hScan">DEPTH 0.0 m</div>
     <div class="scroll-cue" id="cue">Scroll to enter</div>
   </div>
 </section>
@@ -82,46 +80,13 @@
       <p class="wc-txt">For those who like to install decorative elements on their own.</p>
       <ul class="wc-list"><li>Selected moulding pieces, corners and ornaments</li><li>Suitable adhesive</li><li>Design and placement guidance</li><li>Basic installation and finishing instructions</li></ul>
       <div class="wc-chips"><span>One section</span><span>One wall</span><span>Multiple walls</span><span>Complete room</span><span>Wall + ceiling</span><span>Entire home</span></div>
-      <a class="btn" href="#wc-diy">Explore DIY Kits</a>
+      <a class="btn" data-svc="DIY Decoration Kits" href="#help">Explore DIY Kits</a>
       <a class="wc-link" data-svc="a custom kit (custom size or design)" href="#help">Need a custom size? Request a custom kit</a>
     </article>
   </div>
   <div class="wc-split rv">
     <div class="wc-panel"><h3>Finishes</h3><p>Choose the look that suits your room.</p><ul class="wc-fins"><li><i style="background:#F6F3EA"></i><span>Classic White</span></li><li><i style="background:#B8913C"></i><span>Antique Gold</span></li><li><i style="background:#E4CFA0"></i><span>Champagne Gold</span></li><li><i style="background:#D4AF37"></i><span>Metallic Gold</span></li><li><i style="background:#C3C7CC"></i><span>Silver</span></li><li><i style="background:conic-gradient(#e56a52,#f3b646,#2bc0ae,#5b7fd1,#db5a92,#e56a52)"></i><span>Custom Colours</span></li></ul></div>
     <div class="wc-panel"><h3>Made for every room</h3><p>Decorative elements for corners, frames, borders and ceilings.</p><ul class="wc-rooms"><li><b>01</b><span>Living Room</span></li><li><b>02</b><span>Bedroom</span></li><li><b>03</b><span>Dining Area</span></li><li><b>04</b><span>Entrance &amp; Hallway</span></li><li><b>05</b><span>Pooja Room</span></li><li><b>06</b><span>Ceiling Decoration</span></li><li><b>07</b><span>Complete Home Interiors</span></li></ul></div>
-  </div>
-  <div class="head rv wc-diyhead" id="wc-diy"><div class="l"><span class="eyebrow">DIY · Design it yourself</span><h2>Dress your own wall. <em>Drag, drop, done.</em></h2></div><p>Drag pieces from the tray onto the wall. Corners snap into place, and we work out the sets and the price as you go.</p></div>
-  <div class="designer">
-    <div class="rv">
-      <div class="wall-stage" id="wallStage">
-        <svg class="wall-svg" viewBox="0 0 700 560" aria-hidden="true">
-          <defs>
-            <linearGradient id="lg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".6"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
-            <linearGradient id="fl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EFDEBE"/><stop offset="1" stop-color="#DDC596"/></linearGradient>
-            <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 .45  0 0 0 0 .35  0 0 0 0 .2  0 0 0 .1 0"/></filter>
-          </defs>
-          <rect class="wallbg" width="700" height="470"/><rect width="700" height="470" fill="url(#lg)"/><rect width="700" height="470" filter="url(#grain)"/>
-          <rect y="470" width="700" height="90" fill="url(#fl)"/>
-          <g id="panelsFill" fill="rgba(255,255,255,.3)"><rect x="44" y="44" width="130" height="386"/><rect x="206" y="44" width="288" height="386"/><rect x="526" y="44" width="130" height="386"/></g>
-          <g id="centerArt"><defs><pattern id="jali" width="26" height="26" patternUnits="userSpaceOnUse"><path d="M13 0L26 13L13 26L0 13z" fill="none" stroke="#C29B4B" stroke-width=".8"/><circle cx="13" cy="13" r="1.8" fill="#D9A84A"/></pattern></defs>
-          <rect class="jali" x="214" y="52" width="272" height="370" fill="url(#jali)"/><g id="meds"></g></g>
-          <g id="rails"><path class="rail" pathLength="1" d="M44 44H174V430H44z"/><path class="rail" pathLength="1" d="M206 44H494V430H206z"/><path class="rail" pathLength="1" d="M526 44H656V430H526z"/><path class="rail2" pathLength="1" d="M44 44H174V430H44z"/><path class="rail2" pathLength="1" d="M206 44H494V430H206z"/><path class="rail2" pathLength="1" d="M526 44H656V430H526z"/></g>
-          <rect x="30" y="440" width="640" height="10" rx="2" fill="#F8EED2" stroke="#C29B4B" stroke-width="1.5"/><rect x="30" y="450" width="640" height="10" fill="rgba(120,90,30,.12)"/>
-          <rect y="462" width="700" height="12" fill="#F8EED2" stroke="#C29B4B" stroke-width="1.5"/>
-        </svg>
-        <div class="slots" id="slots"></div>
-      </div>
-      <div class="wall-tools"><span class="tip"><i>✋</i>Watch it dress itself, then drag pieces to change it</span><div class="row"><button class="btn ghost sm" id="autoDress">Auto-dress wall</button><button class="btn ghost sm" id="clearWall">Clear</button></div></div>
-    </div>
-    <div class="panel-card rv" style="--d:120">
-      <div><div class="lab"><span>Pieces · drag me</span><b id="selName">Acanthus</b></div><div class="tray" id="tray"></div></div>
-      <div><div class="chips"><button class="chip" id="fillAll" aria-pressed="false">Fill all 12 corners at once</button></div></div>
-      <div><div class="lab"><span>Finish</span><b id="finName">Antique gold</b></div><div class="swatches" id="wFins"></div></div>
-      <div><div class="lab"><span>Wall paint</span><b id="paintName">Blush</b></div><div class="swatches" id="wPaint"></div></div>
-      <div><div class="lab"><span>Your design</span><b id="doneTxt">0 of 16 spots</b></div><div class="meter"><i id="meter"></i></div><ul class="sum" id="sum"></ul><div class="tot"><span>Total</span><span id="wTotal">₹0</span></div></div>
-      <button class="btn magnet" id="addWall" disabled>Add design to cart</button>
-      <p class="fine">Corners come in sets of 4.</p>
-    </div>
   </div>
 </div></section>
 
@@ -241,6 +206,19 @@
     </div>
   </div></div>
 </main>
+<main class="page" id="pg-refund" hidden>
+  <div class="wrap policy">
+    <div class="crest"><h1>Refund &amp; return policy</h1><p>How cancellations, replacements and refunds work.</p></div>
+    <article><h2>Cancellations</h2><p>You can cancel an order free of charge any time before it is dispatched. Message us on WhatsApp with your order number and we will refund the full amount. Once an order has been dispatched it cannot be cancelled.</p></article>
+    <article><h2>When you can return or get a refund</h2><ul><li>The piece arrived broken, cracked or damaged.</li><li>You received the wrong design, size or colour.</li><li>A piece is missing from your order.</li></ul><p>Please tell us within <b>48 hours of delivery</b>.</p></article>
+    <article><h2>How to raise a request</h2><ol><li>Send us your order number on WhatsApp.</li><li>Attach clear photos of the piece and the packaging. A video of the box being opened helps us settle it faster.</li><li>Keep the piece and all packaging until we reply.</li></ol><p>We check the photos and reply within 2 working days with a replacement or a refund.</p></article>
+    <article><h2>Replacements and refunds</h2><p>We first offer a free replacement. If the piece is out of stock, or a replacement does not solve the problem, we refund the amount you paid for it. Approved refunds go back to the original payment method through Razorpay, usually within 5 to 7 working days. Your bank may take a little longer to show it.</p></article>
+    <article><h2>What we cannot take back</h2><ul><li>Pieces that have been glued, fixed, cut, drilled or painted.</li><li>Custom sizes, custom colours and made-to-order designs, unless they arrive damaged or wrong.</li><li>A change of mind after dispatch.</li><li>Small differences in shade or finish: every piece is finished by hand, and screens show colour differently.</li></ul></article>
+    <article><h2>Delivery charges</h2><p>If the mistake or damage is ours, we arrange and pay for the pickup, and refund any delivery charge paid for the affected order.</p></article>
+    <p><a class="btn" href="#help">Contact us</a></p>
+  </div>
+</main>
+
 <main class="page" id="pg-help" hidden>
   <div class="crest"><h1>Help, <em>before and after</em></h1></div>
   <div class="sheet"><div class="wrap pdp">
@@ -269,10 +247,11 @@
       </g>
       <g stroke="#8A6A24"><path d="M560 34V6M560 34q-30-4-28-24q22 2 28 24q6-22 28-24q2 20-28 24M30 238q-26-12-10-32q20 4 10 32M1090 238q26-12 10-32q-20 4-10 32"/></g>
     </svg>
+    <img class="flogo" src="/store-assets/logo.webp" alt="My Homi Deco" width="150" height="150" loading="lazy">
     <div class="entab"><div class="dentils"></div><div class="name">Maison Corinth</div><div class="frieze"></div></div>
     <div class="colonnade">
       <div class="col"><i></i></div>
-      <div class="bay"><h3>Shop</h3><a href="#shop">All pieces</a><a href="#wall-designer">Wall designer</a><a href="#cart">Your cart</a><a href="#help">Help</a></div>
+      <div class="bay"><h3>Shop</h3><a href="#shop">All pieces</a><a href="#wall-designer">Wall designer</a><a href="#cart">Your cart</a><a href="#help">Help</a><a href="#refund">Refund policy</a></div>
       <div class="col"><i></i></div>
       <div class="bay"><h3>Plan</h3><a href="#showcase">Featured pieces</a><a href="#rooms">Room sets</a><a href="#house">The house</a><a href="#estimate">Wall estimate</a></div>
       <div class="col"><i></i></div>
@@ -281,7 +260,7 @@
     </div>
     <div class="step"></div><div class="step"></div>
   </div>
-  <p class="legal">© Maison Corinth. All rights reserved. <span class="credit">Designed by <a href="https://techbytext.in" target="_blank" rel="noopener">Techbytext</a></span></p>
+  <p class="legal">© Maison Corinth. All rights reserved. <a href="#refund">Refund &amp; return policy</a> <span class="credit">Designed by <a href="https://techbytext.in" target="_blank" rel="noopener">Techbytext</a></span></p>
 </footer>
 
 <aside class="drawer" id="drawer" aria-label="Your cart">
