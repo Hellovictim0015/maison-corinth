@@ -27,7 +27,6 @@ const HOME=['acanthus','palmette','ribbon','arch','urn'];
 const byId=id=>P.find(x=>x.id===id);
 const CATS=['All',...DATA.categories.map(c=>c.name)];
 const FIN=[{n:'Antique gold',hex:'#d9ae56',col:0xd3a64e,m:1,r:.3},{n:'Ivory plaster',hex:'#efe9da',col:0xefe7d6,m:.02,r:.55},{n:'Sage patina',hex:'#93c3aa',col:0x86bba0,m:.55,r:.38},{n:'Rose gold',hex:'#e6ab96',col:0xe3a591,m:1,r:.28}];
-const PAINT=[['Blush','#F4DED4'],['Cream','#F6EDD7'],['Sage','#D9E6D9'],['Sky','#DCE8EF']];
 let thumb=()=>null;
 const colorsOf=it=>it.style3d?FIN.map(f=>({n:f.n,hex:f.hex})):(it.colors||[]);
 const bgOf=it=>it.bg?(it.bg2?'linear-gradient(160deg,'+it.bg+','+it.bg2+')':'radial-gradient(circle at 50% 38%,#fff,'+it.bg+' 82%)'):'';
@@ -344,29 +343,16 @@ function twCamera(done){
   start();
 }
 const twPhone=()=>matchMedia('(max-width:640px)').matches;
-function twSiteWall(color){
-  const tall=twPhone()&&innerHeight>innerWidth;
-  const W=tall?900:1400,H=tall?1300:900,fy=H-158,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
-  x.fillStyle=color;x.fillRect(0,0,W,H);
-  const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'rgba(255,255,255,.38)');g.addColorStop(.6,'rgba(255,255,255,0)');g.addColorStop(1,'rgba(0,0,0,.08)');x.fillStyle=g;x.fillRect(0,0,W,H);
-  x.fillStyle='rgba(255,255,255,.55)';x.fillRect(0,0,W,46);x.strokeStyle='#B88A32';x.lineWidth=4;x.strokeRect(0,0,W,46);
-  (tall?[[60,110,360,fy-142],[480,110,360,fy-142]]:[[70,110,360,600],[520,110,360,600],[970,110,360,600]]).forEach(([a,b,w,h])=>{
-    x.strokeStyle='#B88A32';x.lineWidth=6;x.strokeRect(a,b,w,h);x.strokeStyle='#E7C56E';x.lineWidth=2;x.strokeRect(a+14,b+14,w-28,h-28);
-    x.fillStyle='rgba(255,255,255,.18)';x.fillRect(a+14,b+14,w-28,h-28)});
-  x.fillStyle='rgba(255,255,255,.6)';x.fillRect(0,fy,W,34);x.strokeStyle='#B88A32';x.lineWidth=3;x.strokeRect(0,fy,W,34);
-  const f=x.createLinearGradient(0,fy+34,0,H);f.addColorStop(0,'#D9A97A');f.addColorStop(1,'#B98557');x.fillStyle=f;x.fillRect(0,fy+34,W,H-fy-34);
-  x.strokeStyle='rgba(0,0,0,.12)';x.lineWidth=2;for(let i=0;i<5;i++){x.beginPath();x.moveTo(0,fy+58+i*24);x.lineTo(W,fy+58+i*24);x.stroke()}
-  return c.toDataURL('image/jpeg',.92);
-}
+const TW_WALL='/store-assets/wall.webp';
 
 function openTryChoice(it,fin){
   const m=twModal('<button class="tw-x" aria-label="Close">×</button><h2>Try it on a wall</h2><p class="tw-sub">See <b>'+esc(it.n)+'</b> on a wall before you buy.</p>'+
     '<div class="tw-opts"><div class="tw-opt"><h3>My own wall</h3><p>Use a photo of your wall: take one now, or upload one from your phone or computer.</p><div class="tw-btns"><button class="btn sm" data-a="cam">Open camera</button><button class="btn ghost sm" data-a="up">Upload photo</button></div></div>'+
     '<div class="tw-opt"><h3>Our wall</h3><p>Try it on a sample panelled wall from our website.</p><div class="tw-btns"><button class="btn ghost sm" data-a="site">Use our wall</button></div></div></div>');
-  const go=(bg,site)=>{twClose(m);openTryEditor(bg,it,fin,site)};
-  m.querySelector('[data-a=cam]').onclick=()=>twCamera(u=>openTryEditor(u,it,fin,false));
-  m.querySelector('[data-a=up]').onclick=()=>twPickFile(u=>go(u,false));
-  m.querySelector('[data-a=site]').onclick=()=>go(twSiteWall(PAINT[1][1]),true);
+  const go=bg=>{twClose(m);openTryEditor(bg,it,fin)};
+  m.querySelector('[data-a=cam]').onclick=()=>twCamera(go);
+  m.querySelector('[data-a=up]').onclick=()=>twPickFile(go);
+  m.querySelector('[data-a=site]').onclick=()=>go(TW_WALL);
 }
 
 function openTryPicker(onPick){
@@ -382,14 +368,14 @@ function openTryPicker(onPick){
   inp.oninput=draw;draw();setTimeout(()=>inp.focus(),50);
 }
 
-function openTryEditor(bgUrl,firstIt,firstFin,site){
+function openTryEditor(bgUrl,firstIt,firstFin){
   const m=twModal('<div class="tw-top"><b>Try it on a wall</b><div class="tw-top-r"><button class="btn ghost sm" data-a="dl" type="button">Save picture</button><button class="tw-x" aria-label="Close">×</button></div></div>'+
     '<div class="tw-stagewrap"><div class="tw-stage tw-blend"><img class="tw-bg" alt="" draggable="false"></div></div>'+
     '<div class="tw-hint">Drag a piece to move it. Use the round handles to turn or resize it.</div>'+
     '<div class="tw-bar"><div class="tw-ctl"><label>Size <input type="range" min="4" max="100" value="22" data-a="size"></label><label>Turn <input type="range" min="-180" max="180" value="0" data-a="rot"></label>'+
     '<button class="btn ghost sm" data-a="flip" type="button">Mirror</button><button class="btn ghost sm" data-a="del" type="button">Remove</button></div>'+
     '<div class="tw-ctl"><button class="btn ghost sm" data-a="more" type="button">Add more (same design)</button><button class="btn ghost sm" data-a="other" type="button">Add another product</button>'+
-    '<label class="tw-chk"><input type="checkbox" checked data-a="blend"> Hide photo background</label>'+(site?'<span class="tw-paint">'+PAINT.map((p,i)=>'<button type="button" class="sw" data-p="'+i+'" aria-label="'+p[0]+' wall" aria-pressed="'+(i===1)+'" style="background:'+p[1]+'"></button>').join('')+'</span>':'')+'</div>'+
+    '<label class="tw-chk"><input type="checkbox" checked data-a="blend"> Hide photo background</label>'+'</div>'+
     '<div class="tw-sum"><span data-a="sum"></span><button class="btn sm" data-a="cart" type="button">Add all to cart</button></div></div>','tw-ed');
   m.dataset.static='1';
   const stage=m.querySelector('.tw-stage'),wrap=m.querySelector('.tw-stagewrap'),bg=m.querySelector('.tw-bg');
@@ -456,7 +442,6 @@ function openTryEditor(bgUrl,firstIt,firstFin,site){
   };
   A('other').onclick=()=>openTryPicker(p=>addItem(p,0));
   A('blend').onchange=e=>stage.classList.toggle('tw-blend',e.target.checked);
-  m.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{m.querySelectorAll('[data-p]').forEach(x=>x.setAttribute('aria-pressed',x===b));bg.src=twSiteWall(PAINT[+b.dataset.p][1])});
   A('cart').onclick=e=>{
     const cnt=new Map();items.forEach(o=>cnt.set(o.it,(cnt.get(o.it)||0)+1));
     cnt.forEach((n,p)=>addProduct(p,n,e.currentTarget,undefined,trySize&&trySize.id===p.id?trySize.i:0));

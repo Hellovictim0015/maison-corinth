@@ -622,7 +622,6 @@ html.tw-lock,html.tw-lock body{overflow:hidden}
 .tw-ctl label{display:flex;align-items:center;gap:8px;font-size:.85rem;color:var(--muted)}
 .tw-ctl input[type=range]{width:130px;accent-color:var(--gold)}
 .tw-chk{cursor:pointer}
-.tw-paint{display:flex;gap:6px;margin-left:auto}
 .tw-sum{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:.85rem;color:var(--ink)}
 .tw-ctl .btn[disabled],.tw-sum .btn[disabled]{opacity:.4;pointer-events:none}
 @media(max-width:640px){.tw-opts{grid-template-columns:minmax(0,1fr)}.tw-card{padding:24px 18px}.tw-ctl input[type=range]{width:100px}}
@@ -698,7 +697,9 @@ html.tw-lock,html.tw-lock body{overflow:hidden}
   .tw-ctl label.tw-chk{flex:0 0 auto}
   .tw-ctl input[type=range]{flex:1;min-width:0;width:auto}
   .tw-ctl .btn,.tw-sum .btn{min-height:32px;height:32px;padding:0 10px;font-size:.72rem}
-  .tw-paint .sw{width:24px;height:24px}
   .tw-h{width:28px;height:28px}
   .tw-rot{margin-left:-14px;top:-40px}
 }
+
+#wall-designer{padding-top:0}
+#wc-film-slot .fm{margin-bottom:clamp(36px,5vw,64px)}

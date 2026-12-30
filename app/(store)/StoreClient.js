@@ -1,5 +1,7 @@
 'use client';
-import { useEffect } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
+import ServiceFilm from './service-film/ServiceFilm';
 
 const THREE = 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';
 const GSAP = 'https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js';
@@ -15,6 +17,9 @@ function load(src) {
 }
 
 export default function StoreClient({ html, data, initialHash }) {
+  const [filmSlot, setFilmSlot] = useState(null);
+  // memoised so that mounting the film never rewrites the storefront markup
+  const root = useMemo(() => <div id="store-root" suppressHydrationWarning dangerouslySetInnerHTML={{ __html: html }} />, [html]);
   useEffect(() => {
     if (window.__mcBooted) return;
     window.__mcBooted = true;
@@ -23,9 +28,14 @@ export default function StoreClient({ html, data, initialHash }) {
     if (initialHash && !window.location.hash) window.history.replaceState(null, '', window.location.pathname + window.location.search + '#' + initialHash);
     (async () => {
       await load(THREE);
-      await load(GSAP);
+      if (await load(GSAP)) setFilmSlot(document.getElementById('wc-film-slot'));
       await load('/store-assets/app.js?v=' + Date.now().toString(36));
     })();
   }, [data]);
-  return <div id="store-root" suppressHydrationWarning dangerouslySetInnerHTML={{ __html: html }} />;
+  return (
+    <>
+      {root}
+      {filmSlot && createPortal(<ServiceFilm />, filmSlot)}
+    </>
+  );
 }
