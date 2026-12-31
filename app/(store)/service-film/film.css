@@ -24,3 +24,7 @@
 .fm-vids video,.fm-slot{display:block;width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:22px;border:1px solid #d9c08a;background:#fffdf8}
 .fm-slot{display:grid;place-content:center;text-align:center;padding:18px;color:#6f5215;border-style:dashed}
 @media(max-width:700px){.fm-say{min-height:140px;align-items:start}.fm-frame{border-radius:22px;padding:6px}.fm-frame svg{aspect-ratio:4/5;border-radius:17px}.fm-vids{grid-auto-columns:64%}}
+
+/* on wide screens the whole film, with its caption and controls, fits in one screen.
+   240px = sticky header + caption + progress bars; the drawing is 1200×750 (1.6). */
+@media(min-width:701px){.fm-frame{max-width:max(520px,calc((100vh - 240px) * 1.6 + 18px));max-width:max(520px,calc((100svh - 240px) * 1.6 + 18px));margin-inline:auto}}

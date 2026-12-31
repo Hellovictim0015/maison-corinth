@@ -1,9 +1,15 @@
 'use client';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { call, rupee, when, useToast, STATUS } from './ui';
+import Icon from './icons';
+import { Dashboard, Customers, Enquiries, Logs } from './sections';
+import AllPages from './pages';
+import { LeadAssign, Vault } from './crm';
+import ProductStats from './productstats';
+import { Seo, Analytics, ApiKeys } from './insights';
+import { AiTools, Recommendations, Blogs, Locations } from './content';
+import { Marketing, Social, Outreach } from './growth';
 
-const rupee = (n) => '₹' + Number(n || 0).toLocaleString('en-IN');
-const when = (d) => (d ? new Date(d).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '');
-const STATUS = { new: 'New', processing: 'Processing', shipped: 'Shipped', delivered: 'Delivered', cancelled: 'Cancelled', pending_payment: 'Awaiting payment', payment_failed: 'Payment failed' };
 const STYLES = [
   ['', 'None (use my photo)'],
   ['acanthus', 'Acanthus corner (3D)'],
@@ -13,15 +19,6 @@ const STYLES = [
   ['urn', 'Classical urn (3D)'],
 ];
 
-async function call(url, method = 'GET', data) {
-  const res = await fetch(url, { method, headers: data ? { 'Content-Type': 'application/json' } : undefined, body: data ? JSON.stringify(data) : undefined });
-  let j = {};
-  try { j = await res.json(); } catch {}
-  if (res.status === 401 && !url.includes('/login')) window.dispatchEvent(new Event('mc-auth-out'));
-  if (!res.ok) throw new Error(j.error || 'Request failed');
-  return j;
-}
-
 async function upload(files) {
   const fd = new FormData();
   [...files].forEach((f) => fd.append('file', f));
@@ -29,13 +26,6 @@ async function upload(files) {
   const j = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(j.error || 'Upload failed');
   return j.files;
-}
-
-function useToast() {
-  const [msg, setMsg] = useState('');
-  const t = useRef();
-  const show = useCallback((m) => { setMsg(m); clearTimeout(t.current); t.current = setTimeout(() => setMsg(''), 2600); }, []);
-  return [msg ? <div className="toast" role="status">{msg}</div> : null, show];
 }
 
 /* ------------------------------------------------------------------ upload zone */
@@ -80,38 +70,13 @@ function Login({ onIn }) {
   return (
     <div className="login">
       <form onSubmit={submit}>
-        <h1>Maison Corinth admin</h1>
+        <img src="/store-assets/logo.webp" alt="" width="84" height="84" />
+        <h1>My homi Deco admin</h1>
         <div className="field"><label htmlFor="pw">Password</label><input id="pw" type="password" autoFocus value={pw} onChange={(e) => setPw(e.target.value)} /></div>
         <div className="err">{err}</div>
         <button className="btn" disabled={busy || !pw}>{busy ? 'Checking…' : 'Login'}</button>
       </form>
     </div>
-  );
-}
-
-/* ------------------------------------------------------------------ dashboard */
-function Dashboard({ go }) {
-  const [s, setS] = useState(null);
-  const [orders, setOrders] = useState([]);
-  useEffect(() => { call('/api/admin/stats').then(setS).catch(() => {}); call('/api/admin/orders').then((o) => setOrders(o.filter((x) => !['pending_payment', 'payment_failed'].includes(x.status)).slice(0, 6))).catch(() => {}); }, []);
-  return (
-    <>
-      <div className="top"><h1>Dashboard</h1></div>
-      <div className="stats">
-        <div className="stat"><span>New orders</span><b>{s ? s.newOrders : '…'}</b></div>
-        <div className="stat"><span>Paid orders</span><b>{s ? s.orders : '…'}</b></div>
-        <div className="stat"><span>Revenue</span><b>{s ? rupee(s.revenue) : '…'}</b></div>
-        <div className="stat"><span>Products</span><b>{s ? s.products : '…'}</b></div>
-        <div className="stat"><span>Categories</span><b>{s ? s.categories : '…'}</b></div>
-        <div className="stat"><span>Customers (login)</span><b>{s ? s.customers : '…'}</b></div>
-      </div>
-      <h3 style={{ marginBottom: 12 }}>Latest orders</h3>
-      <div className="tw"><table><thead><tr><th>Order</th><th>Customer</th><th>Total</th><th>Status</th><th>Placed</th></tr></thead>
-        <tbody>
-          {orders.map((o) => <tr key={o.id} className="click" onClick={() => go('orders')}><td><b>{o.no}</b></td><td>{o.name}</td><td>{rupee(o.total)}</td><td><span className={'pill ' + o.status}>{STATUS[o.status]}</span></td><td>{when(o.createdAt)}</td></tr>)}
-          {!orders.length && <tr><td colSpan="5" style={{ color: 'var(--muted)' }}>No paid orders yet.</td></tr>}
-        </tbody></table></div>
-    </>
   );
 }
 
@@ -516,9 +481,18 @@ function Settings() {
 }
 
 /* ------------------------------------------------------------------ shell */
+const NAV = [
+  ['Overview', [['dashboard', 'Dashboard']]],
+  ['Sales', [['orders', 'Orders'], ['customers', 'Customers'], ['enquiries', 'Enquiries'], ['leads', 'Lead Assign'], ['outreach', 'Lead Outreach']]],
+  ['Catalogue', [['products', 'Products'], ['views', 'Product Views'], ['categories', 'Categories'], ['rooms', 'Room sets'], ['pages', 'All Pages']]],
+  ['Growth', [['seo', 'SEO'], ['analytics', 'Analytics'], ['ai', 'AI tools'], ['recommendations', 'Recommendations'], ['blogs', 'Blogs'], ['locations', 'Location Pages'], ['marketing', 'Marketing'], ['social', 'Social Planner']]],
+  ['System', [['vault', 'Client Vault'], ['logs', 'Activity logs'], ['keys', 'API keys'], ['settings', 'Settings']]],
+];
+
 export default function AdminApp() {
   const [auth, setAuth] = useState('loading');
   const [tab, setTab] = useState('dashboard');
+  const [menu, setMenu] = useState(false);
   useEffect(() => {
     fetch('/api/admin/session').then((r) => setAuth(r.ok ? 'in' : 'out')).catch(() => setAuth('out'));
     const out = () => setAuth('out');
@@ -526,24 +500,51 @@ export default function AdminApp() {
     return () => window.removeEventListener('mc-auth-out', out);
   }, []);
   if (auth === 'loading') return null;
-  if (auth === 'out') return <Login onIn={() => setAuth('in')} />;
-  const nav = [['dashboard', 'Dashboard'], ['orders', 'Orders'], ['products', 'Products'], ['categories', 'Categories'], ['rooms', 'Room sets'], ['settings', 'Settings']];
+  if (auth === 'out') return <Login onIn={() => { setTab('dashboard'); setAuth('in'); }} />;
+  const go = (k) => { setTab(k); setMenu(false); window.scrollTo(0, 0); };
   const logout = async () => { await call('/api/admin/logout', 'POST'); setAuth('out'); };
   return (
     <div className="shell">
-      <aside className="side">
-        <div className="brand">Maison Corinth</div>
-        {nav.map(([k, l]) => <button key={k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{l}</button>)}
-        <div className="sp" />
-        <a className="nav" href="/" target="_blank" rel="noreferrer">View website ↗</a>
-        <button onClick={logout}>Logout</button>
+      <header className="mbar">
+        <button aria-label="Menu" aria-expanded={menu} onClick={() => setMenu(true)}><Icon name="menu" size={22} /></button>
+        <b>My homi Deco</b>
+      </header>
+      {menu && <div className="scrim" onClick={() => setMenu(false)} />}
+      <aside className={'side' + (menu ? ' open' : '')}>
+        <div className="brand"><img src="/store-assets/logo.webp" alt="" width="38" height="38" /><div><b>My homi Deco</b><span>Admin panel</span></div></div>
+        <nav>
+          {NAV.map(([group, items]) => {
+            return <div key={group}><p>{group}</p>{items.map(([k, l]) => <button key={k} className={tab === k ? 'on' : ''} onClick={() => go(k)}><Icon name={k} />{l}</button>)}</div>;
+          })}
+        </nav>
+        <div className="foot">
+          <a className="nav" href="/" target="_blank" rel="noreferrer"><Icon name="external" />View website</a>
+          <button onClick={logout}><Icon name="logout" />Logout</button>
+        </div>
       </aside>
       <main className="main">
-        {tab === 'dashboard' && <Dashboard go={setTab} />}
+        {tab === 'dashboard' && <Dashboard go={go} />}
+        {tab === 'leads' && <LeadAssign />}
+        {tab === 'outreach' && <Outreach />}
+        {tab === 'seo' && <Seo />}
+        {tab === 'analytics' && <Analytics />}
+        {tab === 'ai' && <AiTools />}
+        {tab === 'recommendations' && <Recommendations />}
+        {tab === 'blogs' && <Blogs />}
+        {tab === 'locations' && <Locations />}
+        {tab === 'marketing' && <Marketing />}
+        {tab === 'social' && <Social />}
+        {tab === 'vault' && <Vault />}
+        {tab === 'keys' && <ApiKeys />}
         {tab === 'orders' && <Orders />}
+        {tab === 'customers' && <Customers />}
+        {tab === 'enquiries' && <Enquiries />}
         {tab === 'products' && <Products />}
+        {tab === 'views' && <ProductStats />}
         {tab === 'categories' && <Categories />}
         {tab === 'rooms' && <Rooms />}
+        {tab === 'pages' && <AllPages go={go} />}
+        {tab === 'logs' && <Logs />}
         {tab === 'settings' && <Settings />}
       </main>
     </div>

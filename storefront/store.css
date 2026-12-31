@@ -703,3 +703,12 @@ html.tw-lock,html.tw-lock body{overflow:hidden}
 
 #wall-designer{padding-top:0}
 #wc-film-slot .fm{margin-bottom:clamp(36px,5vw,64px)}
+
+/* enquiry form */
+.enq{margin-top:28px;display:flex;flex-direction:column;gap:14px;align-items:flex-start}
+.enq label{display:flex;flex-direction:column;gap:6px;width:100%;font-size:.85rem;color:var(--muted)}
+.enq input,.enq select,.enq textarea{width:100%;min-height:46px;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:#fff;font:inherit;color:var(--ink)}
+.enq-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;width:100%}
+.enq .enq-hp{position:absolute;left:-9999px;width:1px;height:1px;min-height:0;opacity:0}
+.enq-msg{margin:0;min-height:1.2em;color:var(--goldd)}
+@media(max-width:700px){.enq-grid{grid-template-columns:minmax(0,1fr)}}

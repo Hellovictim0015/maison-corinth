@@ -1,4 +1,4 @@
-import { isAdmin } from '@/lib/auth';
+import { isAdmin, logAction } from '@/lib/auth';
 import { q } from '@/lib/db';
 import { listRooms, cleanRoom } from '@/lib/rooms';
 import { json, body, uid } from '@/lib/util';
@@ -17,5 +17,6 @@ export async function POST(req) {
   await q('INSERT INTO room_sets (id,name,price,points,image,bg,scene,active,sort_order) VALUES (?,?,?,?,?,?,?,?,?)', [
     id, v.name, v.price, JSON.stringify(v.points), v.image, v.bg, '', v.active, v.sort,
   ]);
+  await logAction(req, 'room.create', v.name);
   return json({ ok: true, id });
 }

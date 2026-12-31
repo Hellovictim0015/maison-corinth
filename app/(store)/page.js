@@ -1,8 +1,11 @@
 import StoreClient from './StoreClient';
 import { getStoreData, storeBodyHtml } from '@/lib/store';
 import { SITE_URL, BRAND, DESC, abs, uploadUrl, ldJson } from '@/lib/site';
+import { withSeo, savedTitles } from '@/lib/page-seo';
 
 export const dynamic = 'force-dynamic';
+
+export const generateMetadata = () => withSeo('/', {});
 
 export default async function Home() {
   const [data, html] = await Promise.all([getStoreData(), storeBodyHtml()]);
@@ -26,7 +29,7 @@ export default async function Home() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson([org, site]) }} />
-      <StoreClient html={html} data={data} />
+      <StoreClient html={html} data={{ ...data, seoTitles: await savedTitles() }} />
     </>
   );
 }

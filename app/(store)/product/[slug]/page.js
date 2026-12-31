@@ -4,6 +4,7 @@ import { q } from '@/lib/db';
 import { mapProduct } from '@/lib/catalog';
 import { getStoreData, storeBodyHtml } from '@/lib/store';
 import { SITE_URL, BRAND, abs, uploadUrl, plain, ldJson } from '@/lib/site';
+import { withSeo, savedTitles } from '@/lib/page-seo';
 
 export const dynamic = 'force-dynamic';
 
@@ -18,13 +19,13 @@ export async function generateMetadata({ params }) {
   const desc = plain(p.description, 155) || `${p.name} from ${BRAND}. Order online.`;
   const url = '/product/' + p.slug;
   const images = p.images.length ? [{ url: uploadUrl(p.images[0]), alt: p.name }] : undefined;
-  return {
+  return withSeo(url, {
     title: p.name,
     description: desc,
     alternates: { canonical: url },
     openGraph: { type: 'website', siteName: BRAND, url, title: `${p.name} | ${BRAND}`, description: desc, images },
     twitter: { card: images ? 'summary_large_image' : 'summary', title: `${p.name} | ${BRAND}`, description: desc, images: images && [images[0].url] },
-  };
+  });
 }
 
 export default async function ProductPage({ params }) {
@@ -67,7 +68,7 @@ export default async function ProductPage({ params }) {
         {p.specs.length > 0 && <ul>{p.specs.map((s) => <li key={s}>{s}</li>)}</ul>}
         <p>Price: ₹{p.price}</p>
       </article>
-      <StoreClient html={html} data={data} initialHash={'product-' + p.id} />
+      <StoreClient html={html} data={{ ...data, seoTitles: await savedTitles() }} initialHash={'product-' + p.id} />
     </>
   );
 }

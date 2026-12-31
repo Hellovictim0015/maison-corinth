@@ -1,4 +1,4 @@
-import { isAdmin } from '@/lib/auth';
+import { isAdmin, logAction } from '@/lib/auth';
 import { getSettings, saveSettings, SECRET_KEYS, DEFAULTS } from '@/lib/settings';
 import { json, body, str } from '@/lib/util';
 export const dynamic = 'force-dynamic';
@@ -26,5 +26,6 @@ export async function PUT(req) {
     patch[k] = v;
   }
   await saveSettings(patch);
+  await logAction(req, 'settings.save');
   return json({ ok: true });
 }

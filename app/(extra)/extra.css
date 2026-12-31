@@ -1,0 +1,15 @@
+:root{--ivory:#FDFAF3;--ink:#43362A;--muted:#7A6A56;--goldd:#8A6A24;--line:rgba(138,106,36,.26)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ivory);color:var(--ink);font:400 17px/1.7 'Jost',system-ui,sans-serif}
+a{color:var(--goldd)}
+h1,h2,h3{font-family:'Marcellus',serif;font-weight:400;line-height:1.25}
+.xhead{display:flex;align-items:center;gap:22px;padding:12px 20px;border-bottom:1px solid var(--line)}
+.xhead a:first-child{margin-right:auto}.xhead img{border-radius:50%;display:block}
+.xmain{max-width:820px;margin:0 auto;padding:30px 20px 60px}
+.xmain img.cover{width:100%;height:auto;border-radius:16px}
+.xfoot{border-top:1px solid var(--line);padding:22px;text-align:center;color:var(--muted);font-size:.85rem}
+.xcard{display:block;border:1px solid var(--line);border-radius:16px;background:#fff;padding:18px;margin-bottom:16px;text-decoration:none;color:inherit}
+.xcard h2,.xcard h3{margin:0 0 6px}
+.xbtn{display:inline-block;background:#E2BC62;color:#3A2A12;border:1px solid #B48A3C;border-radius:999px;padding:10px 24px;text-decoration:none;font:500 1rem 'Jost',sans-serif;cursor:pointer}
+.xmain select,.xmain textarea{width:100%;font:inherit;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;margin-bottom:8px}
+.muted{color:var(--muted);font-size:.9rem}

@@ -20,7 +20,7 @@
     <canvas id="heroGL" aria-hidden="true"></canvas>
     <div class="hglow" id="hGlow"></div>
     <div class="hero-copy" id="heroCopy">
-      <span class="eyebrow hf" style="--i:0">3D-printed classical mouldings</span>
+      <span class="eyebrow hf" style="--i:0">Classical mouldings</span>
       <h1><span class="hl" style="--i:0"><span>Dress your walls</span></span><span class="hl" style="--i:1"><span>in <em>timeless</em> detail.</span></span></h1>
       <p class="lead hf" style="--i:1">Scroll to walk in: through the palace gate, into the hall, up to the carved wall, and down into the layers each piece is printed from.</p>
       <div class="row hf" style="--i:2"><a class="btn magnet" href="#designs">Shop the designs</a><a class="btn ghost magnet" href="#wall-designer">Design your wall</a></div>
@@ -187,7 +187,7 @@
   <div class="crest"><h1>The <em>house</em></h1><p>Classical detail, made within reach of an Indian home.</p></div>
   <div class="sheet"><div class="wrap">
     <h2>Old-world rooms, <em>new-world making</em></h2>
-    <p style="margin-top:16px;color:var(--muted)">Our ornamental corners begin as 3D designs and are 3D printed. That lets a new pattern go from drawing to wall without a mould, and lets a single replacement piece be made when you need it.</p>
+    <p style="margin-top:16px;color:var(--muted)">Our ornamental corners begin as digital designs and are then printed. That lets a new pattern go from drawing to wall without a mould, and lets a single replacement piece be made when you need it.</p>
     <div class="cols3">
       <article><h3>Draw</h3><p>Each ornament is modelled from classical forms: acanthus leaf, palmette and scroll.</p></article>
       <article><h3>Print</h3><p>Pieces are printed, checked and cleaned by hand.</p></article>
@@ -219,6 +219,20 @@
       <details><summary>Returns and damaged parcels</summary><p>If a piece arrives damaged, send us photos on WhatsApp within 48 hours of delivery and we will replace it.</p></details>
     </div>
     <div class="slab"><h2>Talk to us</h2><p style="margin:12px 0" id="helpContact"></p><a class="btn magnet" href="#estimate">Estimate my wall</a></div>
+  </div>
+  <div class="wrap">
+    <form class="slab enq" id="enqForm" novalidate>
+      <h2>Send us an enquiry</h2>
+      <div class="enq-grid">
+        <label>Your name<input name="name" autocomplete="name" maxlength="120" required></label>
+        <label>Mobile number<input name="phone" type="tel" inputmode="numeric" autocomplete="tel" maxlength="15" required></label>
+        <label>I am interested in<select name="service"><option>Revamp my existing space</option><option>Create from scratch</option><option>DIY decoration kit</option><option>Custom size or design</option><option>Something else</option></select></label>
+      </div>
+      <label>Message<textarea name="message" rows="3" maxlength="1000"></textarea></label>
+      <input class="enq-hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <p class="enq-msg" id="enqMsg" role="status"></p>
+      <button class="btn" type="submit">Send enquiry</button>
+    </form>
   </div></div>
 </main>
 <div class="gates" id="gates" aria-hidden="true"><i></i><i></i></div>

@@ -1,4 +1,4 @@
-import { isAdmin } from '@/lib/auth';
+import { isAdmin, logAction } from '@/lib/auth';
 import { q } from '@/lib/db';
 import { listProducts, cleanProduct, uniqueSlug } from '@/lib/catalog';
 import { json, body, uid } from '@/lib/util';
@@ -19,5 +19,6 @@ export async function POST(req) {
      VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,-1)`,
     [id, v.name, v.short, await uniqueSlug('products', v.name), v.categoryId, v.price, JSON.stringify(v.sizes), v.mrp, v.tag, v.shortDescription, v.description, JSON.stringify(v.specs), JSON.stringify(v.images), JSON.stringify(v.colors), v.bg, v.bg2, v.style, v.featured, v.active],
   );
+  await logAction(req, 'product.create', v.name);
   return json({ ok: true, id });
 }

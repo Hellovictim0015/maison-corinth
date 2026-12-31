@@ -1,4 +1,4 @@
-import { isAdmin } from '@/lib/auth';
+import { isAdmin, logAction } from '@/lib/auth';
 import { q } from '@/lib/db';
 import { listCategories, uniqueSlug } from '@/lib/catalog';
 import { json, body, uid, str, int, IMG_RE } from '@/lib/util';
@@ -19,5 +19,6 @@ export async function POST(req) {
   const id = uid();
   const image = IMG_RE.test(b.image || '') ? b.image : '';
   await q('INSERT INTO categories (id,name,slug,image,sort_order) VALUES (?,?,?,?,?)', [id, name, await uniqueSlug('categories', name), image, int(b.sort, 0)]);
+  await logAction(req, 'category.create', name);
   return json({ ok: true, id });
 }
