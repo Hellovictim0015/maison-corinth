@@ -53,7 +53,7 @@ export const GUIDE = {
       <>User is the full email address, password is that mailbox’s password.</>,
     ]],
     ['Other fields (you fill these yourself)', [
-      <>From email: the address the mail is sent from. From name: My homi Deco.</>,
+      <>From email: the address the mail is sent from. From name: My Homi Deco.</>,
       <>Postal address: the real business address, printed at the bottom of every email.</>,
       <>Emails per day: start with 20–30 so your mail is not treated as spam.</>,
     ]],

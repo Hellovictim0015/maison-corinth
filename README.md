@@ -1,4 +1,4 @@
-# Maison Corinth (Next.js + MySQL)
+# My Homi Deco (Next.js + MySQL)
 
 One Next.js project holds everything: the storefront, the `/admin` panel, the API and the database layer.
 

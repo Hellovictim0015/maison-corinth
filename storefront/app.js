@@ -124,7 +124,7 @@ function renderProduct(id){
   track('view',it.id);
   const imgs=it.imgs&&it.imgs.length?it.imgs:[];
   const slug=(DATA.products.find(x=>x.id===it.id)||{}).slug;
-  document.title=(DATA.seoTitles||{})['/product/'+slug]||it.n+' | Maison Corinth';
+  document.title=(DATA.seoTitles||{})['/product/'+slug]||it.n+' | My Homi Deco';
   $('#pdp').innerHTML='<a class="back" href="#shop">Back to the gallery</a><div class="pdp"><div><div class="niche" id="pdpNiche"'+(bg?' style="background:'+bg+'"':'')+'>'+picture(it,0)+'</div>'+(imgs.length>1?'<div class="thumbs" id="pdpThumbs">'+imgs.map((u,i)=>'<button type="button" aria-pressed="'+(i===0)+'" data-u="'+u+'"><img src="'+u+'" alt="'+esc(it.n)+' view '+(i+1)+'" loading="lazy"></button>').join('')+'</div>':'')+'</div><div>'+(it.c?'<span class="eyebrow">'+esc(it.c)+'</span>':'')+'<h1 style="font-size:clamp(2rem,4vw,3rem)">'+esc(it.n)+'</h1><p style="margin:14px 0;color:var(--muted);white-space:pre-line">'+esc(it.d||'')+'</p><div class="price" id="pdpPrice" style="font-size:1.8rem">'+(sizesOf(it).length?rupee(sizesOf(it)[0].price):priceHtml(it))+'</div>'+(it.spec&&it.spec.length?'<ul class="spec" style="margin-top:14px">'+it.spec.map(s=>'<li>'+esc(s)+'</li>').join('')+'</ul>':'')+(cs.length?'<div class="opt"><span>Colour: <b id="pdpCol">'+esc(cs[0].n)+'</b></span><div class="fins" id="pdpFins">'+cs.map((c,i)=>'<button class="sw" aria-label="'+esc(c.n)+'" aria-pressed="'+(i===0)+'" style="background:'+esc(c.hex)+'"></button>').join('')+'</div></div>':'')+(sizesOf(it).length?'<div class="opt"><span>Size</span><div class="sizes" id="pdpSizes">'+sizesOf(it).map((s,i)=>'<button type="button" class="size" aria-pressed="'+(i===0)+'"><b>'+esc(s.name)+'</b>'+(dimText(s)?'<small>'+esc(dimText(s))+'</small>':'')+'<em>'+rupee(s.price)+'</em></button>').join('')+'</div></div>':'')+'<div class="opt"><span>Quantity</span><div class="stepper"><button aria-label="One fewer">−</button><output>1</output><button aria-label="One more">+</button></div></div><div class="row" style="margin:28px 0"><button class="btn magnet" id="pdpAdd">Add to cart</button><button class="btn ghost" id="pdpTry" type="button">Try it on a wall</button></div><div class="facts"><div class="fact"><h3>Fixing</h3><p>Clean and dry the wall, apply a strong construction adhesive on the back of the piece, press for 30 seconds and let it cure for 24 hours.</p></div><div class="fact"><h3>Delivery and returns</h3><p>We dispatch within 3 to 5 working days. If a piece arrives damaged, send us photos on WhatsApp within 48 hours. <a href="#refund">Read the refund policy</a></p></div></div><ul class="trust"><li><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h11v9H3z"/><path d="M14 10h4l3 3v3h-7z"/><circle cx="7" cy="18" r="1.8"/><circle cx="17" cy="18" r="1.8"/></svg><b>Fast delivery</b><span>Dispatched in 3 to 5 working days</span></li><li><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg><b>Easy returns</b><span>Damaged on arrival? Reported within 48 hours</span></li><li><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.2 7.8-8 9-4.8-1.2-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg><b>Secure payment</b><span>Safe online payment through Razorpay</span></li><li><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.5 5.5L20 9.3l-4 4 1 5.7-5-2.8-5 2.8 1-5.7-4-4 5.5-.8z"/></svg><b>Handcrafted finish</b><span>Cleaned by hand and checked piece by piece</span></li></ul></div></div>';
   if(depth>0){const bk=$('#pdp .back');bk.textContent='Back';bk.onclick=e=>{e.preventDefault();history.back()}}
   const out=$('#pdp output'),[m,pl]=$$('#pdp .stepper button');
@@ -192,7 +192,7 @@ $('#place').onclick=async()=>{
     const items=trunk.map(x=>x.set?{set:x.set,qty:x.qty}:{pid:x.pid,qty:x.qty,colour:x.colour||'',size:x.size||''});
     const r=await api('/api/checkout',{items,shipping});
     await loadRzp();
-    const rz=new Razorpay({key:r.rzp.key,amount:r.rzp.amount,currency:r.rzp.currency,order_id:r.rzp.orderId,name:'Maison Corinth',description:'Order '+r.orderNo,prefill:{name:shipping.name,contact:shipping.phone},theme:{color:'#B88A32'},
+    const rz=new Razorpay({key:r.rzp.key,amount:r.rzp.amount,currency:r.rzp.currency,order_id:r.rzp.orderId,name:'My Homi Deco',description:'Order '+r.orderNo,prefill:{name:shipping.name,contact:shipping.phone},theme:{color:'#B88A32'},
       handler:async resp=>{try{const v=await api('/api/checkout/verify',Object.assign({orderId:r.orderId},resp));order={id:v.orderNo,sum:v.total,n:count()};trunk=[];renderTrunk();location.hash='confirmed'}catch(e){err.textContent=e.message;btn.disabled=false}},
       modal:{ondismiss:()=>{btn.disabled=false}}});
     rz.on('payment.failed',ev=>{err.textContent=(ev.error&&ev.error.description)||'Payment failed. You can try again.';btn.disabled=false});
@@ -224,8 +224,8 @@ function applySettings(){
   if(SET.email)L.push('<a href="mailto:'+esc(SET.email)+'">'+esc(SET.email)+'</a>');
   const ft=$('#ftContact');if(ft)ft.innerHTML=L.join('<br>')||'Contact details coming soon.';
   const hc=$('#helpContact');if(hc)hc.innerHTML=L.concat(SET.hours?['Hours: '+esc(SET.hours)]:[]).join('<br>')||'Contact details coming soon.';
-  $$('[data-svc]').forEach(a=>{if(SET.whatsapp){a.href='https://wa.me/'+SET.whatsapp+'?text='+encodeURIComponent('Hello Maison Corinth, I would like to enquire about: '+a.dataset.svc+'.');a.target='_blank';a.rel='noopener'}});
-  const fab=$('#waFab');if(fab&&SET.whatsapp){fab.hidden=false;fab.href='https://wa.me/'+SET.whatsapp+'?text='+encodeURIComponent('Hello Maison Corinth, I would like some help.')}
+  $$('[data-svc]').forEach(a=>{if(SET.whatsapp){a.href='https://wa.me/'+SET.whatsapp+'?text='+encodeURIComponent('Hello My Homi Deco, I would like to enquire about: '+a.dataset.svc+'.');a.target='_blank';a.rel='noopener'}});
+  const fab=$('#waFab');if(fab&&SET.whatsapp){fab.hidden=false;fab.href='https://wa.me/'+SET.whatsapp+'?text='+encodeURIComponent('Hello My Homi Deco, I would like some help.')}
 }
 
 /* ---------- nav + routing ---------- */
@@ -248,7 +248,7 @@ function trackEntry(){
 }
 const openCart=()=>{drawer.classList.add('open');scrim.classList.add('on');setTimeout(()=>$('#closeCart').focus(),60)};
 const closeCart=()=>{drawer.classList.remove('open');scrim.classList.remove('on')};
-const HOME_TITLE=(DATA.seoTitles||{})['/']||'Maison Corinth | Decorative Wall Mouldings, Corners & Ornaments';
+const HOME_TITLE=(DATA.seoTitles||{})['/']||'My Homi Deco | Decorative Wall Mouldings, Corners & Ornaments';
 const PAGE_TITLE={shop:'Shop wall mouldings and corners',cart:'Your cart',checkout:'Checkout',payment:'Payment',confirmed:'Order confirmed',house:'The house',help:'Help and contact',account:'Your account',refund:'Refund and return policy'};
 function route(){
   const savedY=trackEntry();
@@ -263,7 +263,7 @@ function route(){
     page=next;
     ['home',...PAGES].forEach(n=>document.getElementById('pg-'+n).hidden=n!==next);
     closeCart();$('nav').classList.remove('open');$('.menu').setAttribute('aria-expanded','false');
-    document.title=next==='home'?HOME_TITLE:(PAGE_TITLE[next]||'Maison Corinth')+' | Maison Corinth';
+    document.title=next==='home'?HOME_TITLE:(PAGE_TITLE[next]||'My Homi Deco')+' | My Homi Deco';
     if(next==='shop')renderShop();
     if(next==='product')renderProduct(arg);
     if(next==='checkout')renderCheckout();
@@ -316,7 +316,7 @@ function estimate(){
   const n=Math.max(1,Math.round(w/4)), pw=Math.max(1.5,(w-(n+1)*.75)/n), ph=Math.max(2,h-3);
   const len=Math.ceil(n*2*(pw+ph));
   tween($('#ePan'),n);tween($('#eCor'),n*4);tween($('#eLen'),len);
-  const wa=$('#waSend');$('#msg').value='Hello Maison Corinth. My wall is '+w+' ft wide and '+h+' ft high. The estimate shows '+n+' panels, '+(n*4)+' corners and '+len+' ft of moulding. I am attaching a photo.';
+  const wa=$('#waSend');$('#msg').value='Hello My Homi Deco. My wall is '+w+' ft wide and '+h+' ft high. The estimate shows '+n+' panels, '+(n*4)+' corners and '+len+' ft of moulding. I am attaching a photo.';
   if(wa&&SET.whatsapp){wa.hidden=false;wa.href='https://wa.me/'+SET.whatsapp+'?text='+encodeURIComponent($('#msg').value)}
 }
 $('#w').oninput=$('#h').oninput=estimate; estimate();

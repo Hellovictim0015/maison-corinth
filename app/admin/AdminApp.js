@@ -71,7 +71,7 @@ function Login({ onIn }) {
     <div className="login">
       <form onSubmit={submit}>
         <img src="/store-assets/logo.webp" alt="" width="84" height="84" />
-        <h1>My homi Deco admin</h1>
+        <h1>My Homi Deco admin</h1>
         <div className="field"><label htmlFor="pw">Password</label><input id="pw" type="password" autoFocus value={pw} onChange={(e) => setPw(e.target.value)} /></div>
         <div className="err">{err}</div>
         <button className="btn" disabled={busy || !pw}>{busy ? 'Checking…' : 'Login'}</button>
@@ -507,11 +507,11 @@ export default function AdminApp() {
     <div className="shell">
       <header className="mbar">
         <button aria-label="Menu" aria-expanded={menu} onClick={() => setMenu(true)}><Icon name="menu" size={22} /></button>
-        <b>My homi Deco</b>
+        <b>My Homi Deco</b>
       </header>
       {menu && <div className="scrim" onClick={() => setMenu(false)} />}
       <aside className={'side' + (menu ? ' open' : '')}>
-        <div className="brand"><img src="/store-assets/logo.webp" alt="" width="38" height="38" /><div><b>My homi Deco</b><span>Admin panel</span></div></div>
+        <div className="brand"><img src="/store-assets/logo.webp" alt="" width="38" height="38" /><div><b>My Homi Deco</b><span>Admin panel</span></div></div>
         <nav>
           {NAV.map(([group, items]) => {
             return <div key={group}><p>{group}</p>{items.map(([k, l]) => <button key={k} className={tab === k ? 'on' : ''} onClick={() => go(k)}><Icon name={k} />{l}</button>)}</div>;

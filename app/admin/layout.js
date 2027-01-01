@@ -1,6 +1,6 @@
 import './admin.css';
 
-export const metadata = { title: 'Admin | My homi Deco', robots: { index: false, follow: false } };
+export const metadata = { title: 'Admin | My Homi Deco', robots: { index: false, follow: false } };
 
 export default function AdminLayout({ children }) {
   return (
