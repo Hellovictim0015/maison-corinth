@@ -17,6 +17,7 @@ export default async function sitemap() {
   return [
     ...content(posts, 'blog'),
     ...content(areas, 'areas'),
+    { url: SITE_URL + '/privacy-policy', priority: 0.3 },
     { url: SITE_URL + '/', lastModified: new Date(), changeFrequency: 'weekly', priority: 1 },
     ...products.map((p) => ({
       url: `${SITE_URL}/product/${p.slug}`,
